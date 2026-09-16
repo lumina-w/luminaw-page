@@ -110,3 +110,27 @@ The TOC is **sticky on the left at ≥1024px** (`position: sticky; top: 88px`) a
 ## Branding / legal anchors
 
 The legal entity is **Lúmina W S.A.S**, domiciled in Medellín, Antioquia, Colombia. Public contact is `contact@luminaw.co` and WhatsApp `+57 310 828 3088`. These appear in the Footer brand block, Schema.org `Organization`, `llms.txt`, and the three legal pages — keep them in sync when one changes.
+
+## Git
+
+**Branches**: `<type>/<kebab-description>` matching Conventional Commits types, e.g. `feat/i18n-en`, `fix/a11y-wcag-audit` (from merged PRs #1, #2). Feature branches are deleted after merge; only `main` persists on the remote.
+
+**Commits**: Conventional Commits for code changes (`feat`, `fix`, `chore`, `docs`, `ci`), plus a few repo-local bare-type prefixes for audit-style passes (`seo:`, `a11y:` — see git log). Older `[ADDING]`/`[UPDATING] --slug` commits come from a prior CMS-style content workflow; not a pattern to imitate by hand.
+
+**Never push or merge directly to `main`.** Netlify builds and deploys `main` straight to production (`netlify.toml` `[build]`). All changes go through a PR.
+
+## Security
+
+No secrets live in the repo. `.env` holds `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (bypasses RLS, server-only) and `RESEND_API_KEY`; real values are gitignored and set in Netlify's environment variables. `CONTACT_TO`/`CONTACT_FROM` are intentionally public (excluded via `SECRETS_SCAN_OMIT_KEYS` in `netlify.toml`) since they're the public business inbox, not secrets. The contact form has a hidden honeypot field (`website`) plus required-field validation on both client and server.
+
+## Database
+
+The only persistent store is Supabase, used solely by the contact-form Function (`netlify/functions/contact.mts`) to write to the `contact_submissions` table. Schema lives in `supabase/schema.sql` and is applied manually (run once against the Supabase project); there's no migration tool or automated apply step. The function itself only runs under `npm run dev:netlify`, not plain `astro dev`.
+
+## Commands allowed without confirmation
+
+`npm run dev`, `npm run dev:netlify`, `npm run build`, `npm run preview`, `npm run format` / `format:check`, and read-only git (`status`, `log`, `diff`, `branch -a`).
+
+## Done criteria
+
+`npm run build` and `npm run format:check` both pass (no test runner is configured). For any UI change, the SEO/Performance/A11y checklists in `AGENTS.md` apply too and are the actual bar, not restated here.
