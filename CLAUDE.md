@@ -113,9 +113,9 @@ The legal entity is **Lúmina W S.A.S**, domiciled in Medellín, Antioquia, Colo
 
 ## Git
 
-**Branches**: `<type>/<kebab-description>` matching Conventional Commits types, e.g. `feat/i18n-en`, `fix/a11y-wcag-audit` (from merged PRs #1, #2). Feature branches are deleted after merge; only `main` persists on the remote.
+**Branches**: `<type>/<kebab-description>`. Allowed types: `feature`, `fix`, `chore`, `refactor`, `docs`, `test`, `security`. The history has `feat/i18n-en` (merged PR #1), but `feat/` is not an allowed type: use `feature/`. Feature branches are deleted after merge; only `main` persists on the remote.
 
-**Commits**: Conventional Commits for code changes (`feat`, `fix`, `chore`, `docs`, `ci`), plus a few repo-local bare-type prefixes for audit-style passes (`seo:`, `a11y:` — see git log). Older `[ADDING]`/`[UPDATING] --slug` commits come from a prior CMS-style content workflow; not a pattern to imitate by hand.
+**Commits**: Conventional Commits in English, `<type>(<scope>): <imperative summary>`, with a mandatory scope, lowercase after the colon, no trailing period, under ~72 characters, no em-dash (U+2014). Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`. Scopes: `api`, `ui`, `db`, `auth`, `ci`, `deploy`, `docs`, `config`, `tests`, `security`, `deps`, `core`. The bare-type prefixes `seo:` and `a11y:` from the history are not used anymore. Older `[ADDING]`/`[UPDATING] --slug` commits come from a prior CMS-style content workflow; not a pattern to imitate by hand.
 
 **Never push or merge directly to `main`.** Netlify builds and deploys `main` straight to production (`netlify.toml` `[build]`). All changes go through a PR.
 
