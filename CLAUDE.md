@@ -4,13 +4,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Marketing site for **Lúmina W S.A.S** (`luminaw.co`) — software-agency landing built on **Astro 6 + Tailwind v4 + TypeScript**, with React installed but currently unused in the rendered output. **Bilingual**: Spanish (Colombia, `es-CO`) is the default at `/`; English (`en`) is served under `/en/*`. Copy lives in `src/i18n/es.ts` + `src/i18n/en.ts` (every key must exist in both); locale/anchor helpers in `src/i18n/utils.ts`. Deploys to **Vercel** (see the hosting note under Git: the Netlify config still in the repo is not read there).
+Marketing site for **Lúmina W S.A.S** (`luminaw.co`) — software-agency landing built on **Astro 6 + Tailwind v4 + TypeScript**, with React installed but currently unused in the rendered output. **Bilingual**: Spanish (Colombia, `es-CO`) is the default at `/`; English (`en`) is served under `/en/*`. Copy lives in `src/i18n/es.ts` + `src/i18n/en.ts` (every key must exist in both); locale/anchor helpers in `src/i18n/utils.ts`. Deploys to **Vercel** (`vercel.json` for headers and redirects, `api/contact.ts` for the contact form).
 
 ## Commands
 
 ```bash
-npm run dev          # astro dev — http://localhost:4321 (no Netlify Functions)
-npm run dev:netlify  # netlify dev — runs the contact Function (/api/contact) too
+npm run dev          # astro dev — http://localhost:4321 (does not run api/ functions)
 npm run build        # static build → dist/  (also generates sitemap-index.xml)
 npm run preview      # serve built output locally
 npm run astro -- ... # astro CLI passthrough (e.g. `npm run astro -- add <integration>`)
@@ -18,7 +17,7 @@ npm run format       # prettier --write .
 npm run format:check # prettier --check . (CI gate)
 ```
 
-Node `>= 22.12.0` (enforced by `package.json`, mirrored in `netlify.toml`). No test runner is configured.
+Node `>= 22.12.0` (enforced by `package.json` `engines`, which Vercel reads; `.nvmrc` pins it for CI). No test runner is configured.
 
 ## Architecture
 
@@ -60,7 +59,7 @@ Design rule: every CTA carries **label text only** — both `<button>`/`.btn-*` 
 - **`cookies.ts`** — gates Google Analytics 4 (`G-RBNC0VP6D3`, hardcoded). GA loads only after the user clicks Accept on the banner; `localStorage` key is `lw_cookies` with values `accepted` / `rejected`. The Cookies policy text already documents this flow — update both if you change it.
 - **`cursor.ts`** — radial gradient div `#cursor-glow` lerps toward pointer at 0.18; auto-hidden on `(pointer: coarse)` or `prefers-reduced-motion`.
 - **`scrollAnimations.ts`** — single IntersectionObserver, threshold 0.12, **unobserves after first hit**. The fallback in `<noscript>` (in `Layout.astro`) forces `.animate-on-scroll` visible if JS fails.
-- **`contact.ts`** — POSTs JSON to the own backend `/api/contact` (Netlify Function v2 at `netlify/functions/contact.mts`), which validates, stores the lead in **Supabase** (`contact_submissions`, schema in `supabase/schema.sql`) and notifies via **Resend**. Form field `name` attrs are `name/company/email/phone/need/stage/message` (input IDs prefixed `c-…`); all are required (HTML `required` + server-side). A hidden `website` honeypot field traps bots. The script also sends `locale`/`source` metadata. Env vars: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `CONTACT_TO`, `CONTACT_FROM` (see `.env.example`). Local dev needs `npm run dev:netlify` (`netlify dev`) — functions don't run under `astro dev`.
+- **`contact.ts`** — POSTs JSON to the own backend `/api/contact` (Vercel Function at `api/contact.ts`, exports `POST` only), which validates, stores the lead in **Supabase** (`contact_submissions`, schema in `supabase/schema.sql`) and notifies via **Resend**. Form field `name` attrs are `name/company/email/phone/need/stage/message` (input IDs prefixed `c-…`); all are required (HTML `required` + server-side). A hidden `website` honeypot field traps bots. The script also sends `locale`/`source` metadata. Env vars: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `CONTACT_TO`, `CONTACT_FROM` (see `.env.example`). Functions don't run under `astro dev`: test the form with `npx vercel dev` (Vercel CLI, not a project dependency) or on the PR's Vercel preview.
 - **`loader.ts`** — fills the `#loader` progress bar on `window.load`, fades the loader out and removes it from the DOM. Honors `prefers-reduced-motion`. Imported by `Loader.astro`.
 - **`faq.ts`** — accordion open/close (single-open). Imported by `FAQ.astro`.
 
@@ -89,7 +88,7 @@ The TOC is **sticky on the left at ≥1024px** (`position: sticky; top: 88px`) a
 - **`Layout.astro`** owns canonical/OG/Twitter/JSON-LD (`@graph` with `Organization` + `WebSite` + `WebPage`). Verification meta tags for Google/Bing/Yandex/Facebook are placeholder comments — paste IDs there before deploy.
 - **`public/robots.txt`** explicitly allows ~20 named AI crawlers (GPTBot, ClaudeBot, anthropic-ai, PerplexityBot, etc.). This is intentional: the site is commercial and content is meant to be cited by LLMs.
 - **`public/llms.txt`** follows `llmstxt.org` convention — keep it updated when product pricing, retainer terms, or services change. It mirrors the source-of-truth info from the landing copy and Terms page.
-- **`netlify.toml`** + **`public/_headers`** carry security headers (HSTS preload, X-Frame, X-Content-Type, Referrer-Policy, Permissions-Policy) and immutable cache for `/brand`, `/icons`, `/images`, `/_astro`. Redirects route old `/legal/*` paths to current `/terms`, `/privacy`, `/cookies`.
+- **`vercel.json`** carries security headers (HSTS preload, X-Frame, X-Content-Type, Referrer-Policy, Permissions-Policy) and immutable cache for `/brand`, `/icons`, `/images`, `/_astro` and image extensions. Redirects (301) route old `/legal/*` paths to current `/terms`, `/privacy`, `/cookies`, and `/sitemap.xml` to `/sitemap-index.xml`.
 - **`astro.config.mjs`** configures `@astrojs/sitemap` to filter out `/404`, set `changefreq=monthly`, `priority=0.7`, fresh `lastmod` per build. Output: `dist/sitemap-index.xml` → `dist/sitemap-0.xml`.
 
 ### Path alias
@@ -155,20 +154,20 @@ Auto-merge is armed with the `PROMOTE_TOKEN` secret, not with the workflow's `GI
 
 - **`main` is production.** Vercel deploys every push to `main`, so the `stg -> main` PR is the last gate and only the user merges it.
 - **CI on every PR** (`.github/workflows/ci.yml`, job `Format & build`): `npm ci`, `npm run format:check` and `npm run build`, the same pair as the done criteria below.
-- **Hosting moved from Netlify to Vercel, the config did not.** `netlify.toml`, `public/_headers`, `public/_redirects` and the contact Function in `netlify/functions/contact.mts` are Netlify-only: Vercel reads none of them. Until they are ported (a `vercel.json` for headers and redirects, and a Vercel function or another backend for `/api/contact`), treat what this file says about them as describing the repo, not production.
+- **Vercel config lives in `vercel.json` and `api/`.** Vercel runs any file in `api/` as a Function next to the static Astro build, with no adapter. Env vars for the contact form are set in Vercel (Project → Settings → Environment Variables), for Production and Preview.
 - History: `feat/i18n-en` (PR #1) predates the branch rule, use `feature/`. The old bare `seo:` and `a11y:` prefixes are now scopes, e.g. `fix(seo): ...`. Older `[ADDING]`/`[UPDATING] --slug` commits come from a prior CMS-style content workflow; not a pattern to imitate.
 
 ## Security
 
-No secrets live in the repo. `.env` holds `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (bypasses RLS, server-only) and `RESEND_API_KEY`; real values are gitignored and set in Netlify's environment variables. `CONTACT_TO`/`CONTACT_FROM` are intentionally public (excluded via `SECRETS_SCAN_OMIT_KEYS` in `netlify.toml`) since they're the public business inbox, not secrets. The contact form has a hidden honeypot field (`website`) plus required-field validation on both client and server.
+No secrets live in the repo. `.env` holds `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (bypasses RLS, server-only) and `RESEND_API_KEY`; real values are gitignored and set in Vercel's environment variables. `CONTACT_TO`/`CONTACT_FROM` are intentionally public since they're the public business inbox, not secrets. The contact form has a hidden honeypot field (`website`) plus required-field validation on both client and server.
 
 ## Database
 
-The only persistent store is Supabase, used solely by the contact-form Function (`netlify/functions/contact.mts`) to write to the `contact_submissions` table. Schema lives in `supabase/schema.sql` and is applied manually (run once against the Supabase project); there's no migration tool or automated apply step. The function itself only runs under `npm run dev:netlify`, not plain `astro dev`.
+The only persistent store is Supabase, used solely by the contact-form Function (`api/contact.ts`) to write to the `contact_submissions` table. Schema lives in `supabase/schema.sql` and is applied manually (run once against the Supabase project); there's no migration tool or automated apply step. The function itself only runs on Vercel or under `npx vercel dev`, not plain `astro dev`.
 
 ## Commands allowed without confirmation
 
-`npm run dev`, `npm run dev:netlify`, `npm run build`, `npm run preview`, `npm run format` / `format:check`, and read-only git (`status`, `log`, `diff`, `branch -a`).
+`npm run dev`, `npm run build`, `npm run preview`, `npm run format` / `format:check`, and read-only git (`status`, `log`, `diff`, `branch -a`).
 
 ## Done criteria
 
