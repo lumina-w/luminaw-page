@@ -6,9 +6,8 @@ dist/
 .output/
 
 # ============================================================
-# Hosting (Netlify / Vercel / Cloudflare)
+# Hosting (Vercel)
 # ============================================================
-.netlify/
 .vercel/
 .wrangler/
 
