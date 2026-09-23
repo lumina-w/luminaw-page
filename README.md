@@ -291,3 +291,5 @@ Copyright © 2026 Lúmina W S.A.S · Valentina Ramírez.
 [![WhatsApp](https://img.shields.io/badge/WhatsApp-+57_310_828_3088-407bff?style=for-the-badge&logo=whatsapp&logoColor=white)](https://wa.me/573108283088)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-lumina--w-407bff?style=for-the-badge&logo=linkedin&logoColor=white)](https://linkedin.com/company/lumina-w)
 [![Instagram](https://img.shields.io/badge/Instagram-@luminaw.co-407bff?style=for-the-badge&logo=instagram&logoColor=white)](https://instagram.com/luminaw.co)
+
+Última revisión: 2026-09-23
