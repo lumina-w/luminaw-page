@@ -102,7 +102,8 @@ const t = useTranslations(loc).contact;
                 required
                 aria-describedby="c-name-err"
               />
-              <p class="contact__field-err" id="c-name-err" aria-live="polite" />
+              <p class="contact__field-err" id="c-name-err" aria-live="polite">
+              </p>
             </div>
             <div class="contact__field">
               <label for="c-company"
@@ -121,7 +122,8 @@ const t = useTranslations(loc).contact;
                 class="contact__field-err"
                 id="c-company-err"
                 aria-live="polite"
-              />
+              >
+              </p>
             </div>
           </div>
           <div class="contact__row">
@@ -138,7 +140,8 @@ const t = useTranslations(loc).contact;
                 required
                 aria-describedby="c-email-err"
               />
-              <p class="contact__field-err" id="c-email-err" aria-live="polite" />
+              <p class="contact__field-err" id="c-email-err" aria-live="polite">
+              </p>
             </div>
             <div class="contact__field">
               <label for="c-phone"
@@ -153,7 +156,8 @@ const t = useTranslations(loc).contact;
                 required
                 aria-describedby="c-phone-err"
               />
-              <p class="contact__field-err" id="c-phone-err" aria-live="polite" />
+              <p class="contact__field-err" id="c-phone-err" aria-live="polite">
+              </p>
             </div>
           </div>
           <fieldset class="contact__choices">
@@ -210,7 +214,8 @@ const t = useTranslations(loc).contact;
               placeholder={t.fieldMessagePh}
               required
               aria-describedby="c-message-err"></textarea>
-            <p class="contact__field-err" id="c-message-err" aria-live="polite" />
+            <p class="contact__field-err" id="c-message-err" aria-live="polite">
+            </p>
           </div>
           <button id="submit-btn" type="submit" class="btn-primary">
             {t.submit}
