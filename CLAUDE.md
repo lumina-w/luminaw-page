@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Marketing site for **Lúmina W S.A.S** (`luminaw.co`) — software-agency landing built on **Astro 6 + Tailwind v4 + TypeScript**, with React installed but currently unused in the rendered output. **Bilingual**: Spanish (Colombia, `es-CO`) is the default at `/`; English (`en`) is served under `/en/*`. Copy lives in `src/i18n/es.ts` + `src/i18n/en.ts` (every key must exist in both); locale/anchor helpers in `src/i18n/utils.ts`. Deploys to **Netlify** (`netlify.toml` + `public/_headers` + `public/_redirects`).
+Marketing site for **Lúmina W S.A.S** (`luminaw.co`) — software-agency landing built on **Astro 6 + Tailwind v4 + TypeScript**, with React installed but currently unused in the rendered output. **Bilingual**: Spanish (Colombia, `es-CO`) is the default at `/`; English (`en`) is served under `/en/*`. Copy lives in `src/i18n/es.ts` + `src/i18n/en.ts` (every key must exist in both); locale/anchor helpers in `src/i18n/utils.ts`. Deploys to **Vercel** (see the hosting note under Git: the Netlify config still in the repo is not read there).
 
 ## Commands
 
@@ -113,11 +113,50 @@ The legal entity is **Lúmina W S.A.S**, domiciled in Medellín, Antioquia, Colo
 
 ## Git
 
-**Branches**: `<type>/<kebab-description>`. Allowed types: `feature`, `fix`, `chore`, `refactor`, `docs`, `test`, `security`. The history has `feat/i18n-en` (merged PR #1), but `feat/` is not an allowed type: use `feature/`. Feature branches are deleted after merge; only `main` persists on the remote.
+<!-- shared-git-flow:start -->
 
-**Commits**: Conventional Commits in English, `<type>(<scope>): <imperative summary>`, with a mandatory scope, lowercase after the colon, no trailing period, under ~72 characters, no em-dash (U+2014). Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`. Scopes: `api`, `ui`, `db`, `auth`, `ci`, `deploy`, `docs`, `config`, `tests`, `security`, `deps`, `core`. The bare-type prefixes `seo:` and `a11y:` from the history are not used anymore. Older `[ADDING]`/`[UPDATING] --slug` commits come from a prior CMS-style content workflow; not a pattern to imitate by hand.
+### Shared git flow
 
-**Never push or merge directly to `main`.** Netlify builds and deploys `main` straight to production (`netlify.toml` `[build]`). All changes go through a PR.
+This section is identical in the eight Lúmina W repos: `terracore-back`, `terracore-front`, `terracore-page`, `okroot-back`, `okroot-front`, `okroot-page`, `luminaw-page` and `blog-w`. Change it in all eight in the same task, or not at all.
+
+**Branches.** Flow `dev -> stg -> main`. Every task starts from an up-to-date `dev`, never from `stg` or `main`, on a branch named `<type>/<short-kebab-case-description>`. Types: `feature`, `fix`, `chore`, `refactor`, `docs`, `test`, `security`. Dependabot's `dependabot/` branches are exempt. Branch names are a convention: no CI check enforces them.
+
+**Commits and PR titles.** Conventional Commits: `<type>(<scope>): <imperative summary>`, in English, lowercase after the colon, no trailing period, at most 72 characters, no em-dash (U+2014). The scope is mandatory.
+
+- Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
+- Scopes: `api`, `ui`, `db`, `auth`, `ci`, `deploy`, `docs`, `config`, `tests`, `security`, `deps`, `core`, `seo`, `a11y`.
+
+`.commitlintrc.json` enforces both lists, the mandatory scope and the length. `commit-lint.yml` checks every pushed commit and `pr-title.yml` checks the PR title, which is what lands on the base branch after the squash merge. No tool checks the em-dash rule: apply it by hand. Where a repo has a `.github/dependabot.yml`, its commit prefixes are `chore(deps)` for packages and images and `chore(ci)` for GitHub Actions, so its PRs pass the same checks.
+
+**Pull requests.** Base `dev`, not a draft, one branch and one PR per task. The body is in English with `## What`, `## Why`, `## Test plan` and `## Not verified`; only tick a test-plan item that was actually run, naming the command and its result. Promotion is PR-only and one stage at a time, `dev -> stg` then `stg -> main`, and `validate-pr-base.yml` rejects any other base and head pair. The one exception is a head whose tree is identical to `dev` or `stg` (`git diff --quiet`), the only way to resolve a promotion conflict while both branches are protected. That check reads the base from the event payload, so after retargeting a PR, edit its title or body to fire a fresh `edited` event instead of re-running the old job.
+
+**Claude.** Claude may commit, push and open the PR without asking: this flow is the standing authorization, for the autonomous dev agent (`claude.yml`) and interactive runs alike. Four layers apply, each one only narrowing the one above it:
+
+1. `~/.claude/CLAUDE.md` on the user's machine: cross-repo defaults.
+2. Global hooks on the user's machine: what runs or is blocked before a tool call.
+3. This repo's `CLAUDE.md`, which wins over layer 1 where they overlap.
+4. The `claude_args` of `claude.yml` (its `--allowedTools` list, where it has one), the hard ceiling for the autonomous run its label triggers.
+
+Claude never pushes directly to `dev`, `stg` or `main`, never merges a PR into `dev` by hand and never merges into `stg` or `main`.
+
+**Merging into `dev` is automatic.** `automerge-dev.yml` arms squash auto-merge on every non-draft PR into `dev` from a branch of this repo, with no label and no human step. Branch protection holds the merge until the required checks are green and the branch is up to date; a red check leaves the PR open. Two kinds of PR are left out on purpose. Fork PRs, so an outside branch cannot merge itself. Dependabot PRs (author `dependabot[bot]`), which wait for the user to review and merge them. The job reads the PR author, not `github.actor`, which changes when someone reopens the PR, and it does not exclude every bot, since a PR opened by the `claude.yml` agent can have a bot author. Everything else merges with 0 approvals once CI is green, including a PR nobody read: that is the accepted trade-off.
+
+Auto-merge is armed with the `PROMOTE_TOKEN` secret, not with the workflow's `GITHUB_TOKEN`. A merge armed with `GITHUB_TOKEN` is made by `github-actions[bot]`, and GitHub starts no workflow for what that token does: no `push` workflow ran on `dev` and the head branch was not deleted. With `PROMOTE_TOKEN` the merge is made by the token's owner, like a manual merge. If the secret is missing, the job fails with an explicit error and the PR stays open.
+
+**Promotions.** `dev -> stg`: `promote-dev-to-stg.yml` opens the PR daily at 10:00 UTC (05:00 Colombia) and merges it once the required checks pass; it needs the same `PROMOTE_TOKEN`. Outside that scheduled job, only the user merges it. `stg -> main`: always merged by the user, by hand, with no exception; green checks are a precondition, never a trigger.
+
+**Branch cleanup.** "Automatically delete head branches" is on. On top of it, `delete-merged-branches.yml` runs every 12 hours (04:30 and 16:30 UTC) and deletes the branches of PRs merged into `dev`, skipping `dev`, `stg`, `main`, the default branch, protected and fork branches, branches with an open PR and any branch whose tip moved past the merged PR's head. Run it by hand from Actions with `dry_run` to list what it would delete.
+
+**Shared files.** `automerge-dev.yml`, `commit-lint.yml`, `pr-title.yml`, `validate-pr-base.yml`, `delete-merged-branches.yml`, `promote-dev-to-stg.yml` and `.commitlintrc.json` are byte-identical in the eight repos. What differs per repo is `ci.yml`, which runs that stack's gates on every PR (see this repo's done criteria), and the list of required checks in branch protection.
+
+<!-- shared-git-flow:end -->
+
+### Notes for this repo
+
+- **`main` is production.** Vercel deploys every push to `main`, so the `stg -> main` PR is the last gate and only the user merges it.
+- **CI on every PR** (`.github/workflows/ci.yml`, job `Format & build`): `npm ci`, `npm run format:check` and `npm run build`, the same pair as the done criteria below.
+- **Hosting moved from Netlify to Vercel, the config did not.** `netlify.toml`, `public/_headers`, `public/_redirects` and the contact Function in `netlify/functions/contact.mts` are Netlify-only: Vercel reads none of them. Until they are ported (a `vercel.json` for headers and redirects, and a Vercel function or another backend for `/api/contact`), treat what this file says about them as describing the repo, not production.
+- History: `feat/i18n-en` (PR #1) predates the branch rule, use `feature/`. The old bare `seo:` and `a11y:` prefixes are now scopes, e.g. `fix(seo): ...`. Older `[ADDING]`/`[UPDATING] --slug` commits come from a prior CMS-style content workflow; not a pattern to imitate.
 
 ## Security
 

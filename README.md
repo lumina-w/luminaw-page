@@ -42,13 +42,13 @@ Related docs: [CLAUDE.md](./CLAUDE.md) · [AGENTS.md](./AGENTS.md) · [DESIGN.md
 | --------- | ----------------------------------------------------------------------------------------------------- |
 | Framework | Astro 6 (static output), TypeScript 5 (strict via `astro/tsconfigs`)                                  |
 | UI        | Astro components + minimal islands. React 19 integration installed.                                   |
-| i18n      | Astro locales — Spanish default (`/`), English (`/en/*`); dictionaries in `src/i18n/{es,en}.ts`        |
+| i18n      | Astro locales — Spanish default (`/`), English (`/en/*`); dictionaries in `src/i18n/{es,en}.ts`       |
 | Styling   | Tailwind CSS v4 (`@tailwindcss/vite`) + a single `global.css` BEM file                                |
 | Type      | Cabinet Grotesk (display) + Switzer (body), via Fontshare CDN                                         |
 | Form      | Own backend: Netlify Function `/api/contact` → Supabase (`contact_submissions`) + Resend notification |
 | Analytics | Google Analytics 4, consent-gated by the cookies banner                                               |
 | SEO       | `@astrojs/sitemap`, JSON-LD `@graph`, `robots.txt`, `llms.txt`                                        |
-| Hosting   | Netlify (`netlify.toml` + `public/_headers` + `public/_redirects`)                                    |
+| Hosting   | Vercel (Netlify config still in the repo, not ported: see Deploying)                                  |
 | Tooling   | Prettier (+ prettier-plugin-astro, prettier-plugin-tailwindcss), ESLint 10 with `eslint-plugin-astro` |
 
 ## Local setup
@@ -84,7 +84,7 @@ The **contact form backend** (`netlify/functions/contact.mts`) requires server e
 | --------------------------- | ------------------------------------------------------------------------ |
 | `SUPABASE_URL`              | Supabase project URL                                                     |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase **secret** key (server-only, bypasses RLS; not the publishable) |
-| `RESEND_API_KEY`            | Resend API key for the lead-notification email                          |
+| `RESEND_API_KEY`            | Resend API key for the lead-notification email                           |
 | `CONTACT_TO`                | Inbox that receives leads (`contact@luminaw.co`)                         |
 | `CONTACT_FROM`              | Sender on the verified Resend subdomain (`…@info.luminaw.co`)            |
 
@@ -199,6 +199,8 @@ When adding tests, Vitest + Astro's container API is the natural fit.
 
 ## Deploying to Netlify
 
+> **Production now deploys on Vercel**, from `main`, through PRs `dev -> stg -> main` (see `CLAUDE.md` § Git). Vercel reads none of the Netlify files below (`netlify.toml`, `public/_headers`, `public/_redirects`, `netlify/functions/`), so this section describes config still in the repo and pending a port, not production.
+
 ### One-time setup
 
 1. **Create site**: Netlify dashboard → _Add new site_ → _Import from Git_ → select repo.
@@ -250,12 +252,13 @@ The Cookies policy at `/cookies` documents this exact behavior, update both if y
 | Ghost-num shows the wrong number             | They follow **navbar order**, not section order. Renumber across all numbered sections after reordering.                                                       |
 | New CTA gets a double underline              | Add the anchor class to the `a.btn-…, a.<class>` reset block near the top of `global.css` (~lines 130–161).                                                    |
 | `.animate-on-scroll` content stays invisible | The IntersectionObserver in `scrollAnimations.ts` only triggers for elements present at script time. Re-running it for newly mounted elements isn't supported. |
-| Contact form returns 4xx / 404               | `/api/contact` only runs under `npm run dev:netlify` (not `astro dev`). Check the backend env vars are set and the `c-*` field IDs match `contact.ts`.        |
+| Contact form returns 4xx / 404               | `/api/contact` only runs under `npm run dev:netlify` (not `astro dev`). Check the backend env vars are set and the `c-*` field IDs match `contact.ts`.         |
 | GA never fires                               | The user has to click **Accept** first. Inspect `localStorage['lw_cookies']`.                                                                                  |
 | Sticky legal TOC overlaps the nav            | TOC uses `top: 88px` to clear the 64 px nav + breathing room. If the nav grows, bump that value.                                                               |
 
 ## Roadmap / known gaps
 
+- **Netlify config not ported to Vercel**: security headers, cache rules and `/legal/*` redirects (`netlify.toml`, `public/_headers`, `public/_redirects`) and the `/api/contact` Function need a Vercel equivalent.
 - **No Content-Security-Policy**. Add to `netlify.toml` once allowlists for Fontshare / GA / the `/api/contact` Function are settled.
 - **No automated tests**. Vitest + Astro's container API is the natural fit when the surface grows.
 - **TerraCore video** (`/videos/terracore.mp4`) is `preload="metadata"` but not lazy-loaded; consider an `IntersectionObserver` swap if Core Web Vitals regress.
