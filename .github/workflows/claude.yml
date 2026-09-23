@@ -36,12 +36,12 @@ jobs:
             naming convention and the commit message format.
 
             Then:
-            1. Create a new branch off `main` following the naming convention in CLAUDE.md /
-               AGENTS.md. Never push directly to `main`.
+            1. Create a new branch off `dev` following the naming convention in CLAUDE.md /
+               AGENTS.md. Never branch from or push directly to `main`, `dev`, or `stg`.
             2. Implement a solution for the issue.
             3. Run this repository's tests, lint, and build locally (see CLAUDE.md / AGENTS.md for
                the exact commands). Fix anything that fails before continuing.
             4. Commit the changes following this repository's commit convention.
             5. Push the branch.
-            6. Open a pull request targeting `main`, referencing issue #${{ github.event.issue.number }}
-               in the description. Never push directly to `main`.
+            6. Open a pull request targeting `dev`, referencing issue #${{ github.event.issue.number }}
+               in the description. Never push directly to `main`, `dev`, or `stg`.

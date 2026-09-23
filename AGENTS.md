@@ -9,7 +9,8 @@ If something is not described here but matters, ask before changing it.
 - **Type**: Static marketing site (Astro 6 → `dist/` static output, no server runtime).
 - **Owner**: Lúmina W S.A.S, Medellín, Colombia.
 - **Public URL**: `https://luminaw.co`.
-- **Hosting**: Netlify (config in `netlify.toml`, `public/_headers`, `public/_redirects`).
+- **Hosting**: Vercel. The Netlify config still in the repo (`netlify.toml`, `public/_headers`, `public/_redirects`, `netlify/functions/`) is not read by Vercel and is pending a port; see `CLAUDE.md` § Git.
+- **Git flow**: `dev -> stg -> main`, PRs into `dev`, auto-merge once the required checks pass. The rules live in `CLAUDE.md` § Git (Shared git flow), identical in the eight Lúmina W repos.
 - **Languages**: Bilingual — Spanish (`es-CO`, default at `/`) and English (`en`, served under `/en/*`). Copy lives in `src/i18n/es.ts` + `src/i18n/en.ts` (every key must exist in both; `en.ts` is typed `: Dictionary` and breaks the build if a key is missing). Any new/changed string, label, alt, or route must land in both dictionaries in the same change.
 
 ## Commands
