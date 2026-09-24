@@ -1,6 +1,6 @@
 -- Lúmina W — contact form storage
 -- Run once in the Supabase SQL editor (or via `supabase db push`).
--- The Netlify function writes with the service_role key, so RLS stays ON
+-- The Vercel function (api/contact.ts) writes with the service_role key, so RLS stays ON
 -- and no anon/public policy is granted: only the server can read or write.
 
 create table if not exists public.contact_submissions (

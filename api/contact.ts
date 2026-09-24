@@ -1,16 +1,16 @@
-// Lúmina W — contact form backend (Netlify Function v2)
+// Lúmina W — contact form backend (Vercel Function, served at /api/contact)
 // Flow: validate -> store in Supabase -> notify via Resend.
 // Zero npm dependencies: everything goes through fetch() against the
 // Supabase REST and Resend HTTP APIs.
 //
-// Required env vars (set in Netlify > Site config > Environment variables):
+// Only POST is exported, so Vercel answers 405 to any other method.
+//
+// Required env vars (Vercel > Project > Settings > Environment Variables):
 //   SUPABASE_URL                 https://<project>.supabase.co
 //   SUPABASE_SERVICE_ROLE_KEY    service_role key (server-only, never expose)
 //   RESEND_API_KEY               re_...
 //   CONTACT_TO                   inbox that receives the lead (e.g. contact@luminaw.co)
 //   CONTACT_FROM                 verified Resend sender (e.g. web@luminaw.co)
-
-export const config = { path: '/api/contact' };
 
 const REQUIRED_FIELDS = [
   'name',
@@ -34,9 +34,7 @@ const json = (status: number, body: unknown) =>
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-export default async (req: Request): Promise<Response> => {
-  if (req.method !== 'POST') return json(405, { error: 'method_not_allowed' });
-
+export async function POST(req: Request): Promise<Response> {
   let raw: Record<string, unknown>;
   try {
     raw = await req.json();
@@ -68,7 +66,7 @@ export default async (req: Request): Promise<Response> => {
     source: typeof raw.source === 'string' ? raw.source.slice(0, 300) : null,
     user_agent: req.headers.get('user-agent')?.slice(0, 500) ?? null,
     ip:
-      req.headers.get('x-nf-client-connection-ip') ??
+      req.headers.get('x-real-ip') ??
       req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ??
       null,
   };
@@ -145,4 +143,4 @@ export default async (req: Request): Promise<Response> => {
   }
 
   return json(200, { ok: true });
-};
+}
