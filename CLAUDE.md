@@ -110,6 +110,24 @@ The TOC is **sticky on the left at ≥1024px** (`position: sticky; top: 88px`) a
 
 The legal entity is **Lúmina W S.A.S**, domiciled in Medellín, Antioquia, Colombia. Public contact is `contact@luminaw.co` and WhatsApp `+57 310 828 3088`. These appear in the Footer brand block, Schema.org `Organization`, `llms.txt`, and the three legal pages — keep them in sync when one changes.
 
+## CI runner: ephemeral `[self-hosted, build, lumina-w]`
+
+CI and automation jobs run on ephemeral JIT runners of the `lumina-w` org on the build VPS
+(VPS A). One listener (`gha-listener-lumina-w.service`, system user `gha-runner`, rootless
+Docker) registers a single-use runner per job inside a `--rm` container with no volumes, no
+host Docker socket, `cap-drop ALL` and `no-new-privileges`. One job at a time: jobs from every
+repo in the org share one queue. The shared workflows in `lumina-w/agents` get the runner
+through their `runner-label: '["self-hosted", "build", "lumina-w"]'` input.
+
+| Moved to `[self-hosted, build, lumina-w]`                                     | Still on `ubuntu-latest`                                                                  | Why                                                         |
+| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `ci.yml` → `build`; `pr-title.yml`, `validate-pr-base.yml`; `commit-lint.yml` |                                                                                           |                                                             |
+|                                                                               | `promote-dev-to-stg.yml`                                                                  | Uses the `gh` CLI, which the runner image does not ship     |
+|                                                                               | `automerge-dev.yml`, `delete-merged-branches.yml`, `claude.yml`, `claude-code-review.yml` | Uses the `gh` CLI, which the runner image does not ship yet |
+
+A job can only move to the ephemeral runner if it needs no Docker daemon (`services:`,
+`container:`, actions that `docker run`, image builds) and no `sudo`/`apt-get`.
+
 ## Git
 
 <!-- shared-git-flow:start -->
