@@ -72,9 +72,15 @@ form?.addEventListener('submit', async (e) => {
   submitBtn.textContent = labelSending;
   submitBtn.disabled = true;
 
-  const data = Object.fromEntries(new FormData(form).entries());
+  const data: Record<string, unknown> = Object.fromEntries(
+    new FormData(form).entries()
+  );
+  // El backend exige consent === true (casilla obligatoria) y fija product y
+  // consent_at por su cuenta. need/stage viajan como códigos estables en
+  // inglés (el value de cada radio), no como la etiqueta traducida.
+  data.consent = form.querySelector<HTMLInputElement>('#c-consent')?.checked;
   // Metadatos para triage en el backend propio (Supabase + Resend)
-  data.locale = document.documentElement.lang || 'es';
+  data.locale = document.documentElement.lang || null;
   data.source = window.location.pathname;
 
   try {
