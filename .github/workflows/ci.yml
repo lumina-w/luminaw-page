@@ -14,7 +14,7 @@ concurrency:
 jobs:
   build:
     name: Format & build
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, build, lumina-w]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
