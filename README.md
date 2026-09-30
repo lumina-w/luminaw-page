@@ -104,12 +104,13 @@ src/
 ├── pages/
 │   ├── index.astro          es landing, composed in nav-anchored order
 │   ├── productos.astro      /productos  · products overview page
+│   ├── contacto.astro       /contacto   · standalone contact page
 │   ├── terms.astro          /terms      · numbered sections + sticky TOC
 │   ├── privacy.astro        /privacy    · numbered sections + sticky TOC
 │   ├── cookies.astro        /cookies    · numbered sections + sticky TOC
 │   ├── 404.astro
-│   └── en/                  English twins: index, products, terms,
-│                            privacy, cookies (served under /en/*)
+│   └── en/                  English twins: index, products, contact,
+│                            terms, privacy, cookies (served under /en/*)
 ├── i18n/
 │   ├── es.ts · en.ts        copy dictionaries (en typed : Dictionary)
 │   └── utils.ts             locale + anchor-slug + path helpers

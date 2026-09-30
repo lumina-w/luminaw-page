@@ -3,6 +3,7 @@ import { useTranslations, localizePath, anchorId } from '@/i18n/utils';
 const loc = Astro.currentLocale;
 const t = useTranslations(loc).terracore;
 const shots = t.shots;
+const okroot = t.okroot;
 const lp = (p: string) => localizePath(p, loc);
 ---
 
@@ -50,6 +51,29 @@ const lp = (p: string) => localizePath(p, loc);
           </figure>
         ))
       }
+    </div>
+
+    <div class="terracore__more">
+      <div class="terracore__more-head">{okroot.name}</div>
+      <div class="terracore__more-grid">
+        <article class="prod-card">
+          <span class="prod-card__badge">{okroot.badge}</span>
+          <h3 class="prod-card__title">{okroot.name}</h3>
+          <p class="prod-card__tagline">{okroot.tagline}</p>
+          <p class="prod-card__desc">{okroot.description}</p>
+          <div class="prod-card__cta">
+            <a
+              class="prod-card__btn-outline"
+              href={okroot.ctaHref}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {okroot.ctaLabel}
+              <span class="sr-only">{t.opensNewTab}</span>
+            </a>
+          </div>
+        </article>
+      </div>
     </div>
 
     <div class="terracore__actions terracore__actions--center">

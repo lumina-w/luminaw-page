@@ -107,8 +107,8 @@ Whenever you **create, edit, or delete** a section, page, or UI component, every
 
 ```
 src/pages/index.astro          ← es landing, nav-anchored section order
-src/pages/{terms,privacy,cookies,productos}.astro ← es standalone pages
-src/pages/en/*.astro           ← en twins (index, terms, privacy, cookies, products)
+src/pages/{terms,privacy,cookies,productos,contacto}.astro ← es standalone pages
+src/pages/en/*.astro           ← en twins (index, terms, privacy, cookies, products, contact)
 src/layouts/Layout.astro       ← <head> SEO + JSON-LD + hreflang + global shell + script imports
 src/i18n/{es,en}.ts            ← copy dictionaries (en typed : Dictionary); utils.ts = locale/anchor helpers
 src/components/sections/*.astro  ← Hero, Fork, Problem, Agitation, Marquee, Solution,
