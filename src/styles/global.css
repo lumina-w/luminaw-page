@@ -1932,6 +1932,19 @@ small {
   padding: 4px 10px;
   border: 1px solid rgba(255, 255, 255, 0.2);
 }
+.prod-card__image {
+  width: 100%;
+  margin: 0 0 4px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+.prod-card__image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1200 / 630;
+  object-fit: cover;
+}
 .prod-card__title {
   font-family: var(--font-display);
   color: #fff;
@@ -2732,11 +2745,6 @@ details[open] > .disclosure .lbl-open {
   line-height: 1.55;
   color: rgba(255, 255, 255, 0.82);
   margin-top: 6px;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3; /* keep the overlay tidy; full text stays in the DOM */
-  line-clamp: 3;
-  overflow: hidden;
 }
 .team-card__socials {
   display: flex;
@@ -2801,7 +2809,7 @@ details[open] > .disclosure .lbl-open {
   .team-card:hover .team-card__bio,
   .team-card:focus-within .team-card__bio {
     opacity: 1;
-    max-height: 9rem;
+    max-height: none;
     margin-top: 6px;
   }
   .team-card:hover .team-card__socials,
@@ -4060,4 +4068,171 @@ details[open] > .disclosure .lbl-open {
 .nav__link[aria-current]::after {
   transform: scaleX(1);
   transform-origin: left center;
+}
+
+/* ============================================================
+   Contact page (/contacto · /en/contact)
+   ============================================================ */
+.contact-page {
+  padding-top: 96px;
+  padding-bottom: 0;
+}
+.contact-page__hero {
+  text-align: center;
+  max-width: 720px;
+  margin: 0 auto 64px;
+}
+.contact-page__kicker {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--brand-accent);
+  margin-bottom: 16px;
+  display: inline-block;
+}
+.contact-page__title {
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: #fff;
+  margin: 0 0 20px;
+}
+.contact-page__lead {
+  font-size: 1.125rem;
+  line-height: 1.7;
+  color: var(--text-on-dark-muted);
+  margin: 0;
+}
+.contact-page__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  max-width: 960px;
+  margin: 0 auto 48px;
+}
+.contact-page__card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 4px;
+  padding: 32px 28px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  transition:
+    border-color 200ms ease,
+    background 200ms ease;
+}
+.contact-page__card:hover {
+  border-color: rgba(245, 166, 35, 0.5);
+  background: rgba(255, 255, 255, 0.05);
+}
+.contact-page__icon {
+  color: var(--brand-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.contact-page__card-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: #fff;
+  margin: 0;
+}
+.contact-page__card-desc {
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--text-on-dark-muted);
+  margin: 0;
+}
+.contact-page__card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--brand-accent);
+  text-decoration: none;
+  margin-top: auto;
+  transition: color 160ms ease;
+}
+.contact-page__card-link:hover {
+  color: var(--brand-accent-deep);
+  text-decoration: none;
+}
+.contact-page__calendly {
+  max-width: 960px;
+  margin: 0 auto 64px;
+  padding: 0 24px;
+}
+.contact-page__calendly-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.5rem;
+  color: #fff;
+  text-align: center;
+  margin: 0 0 24px;
+}
+.contact-page__steps {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: center;
+}
+.contact-page__steps li {
+  font-size: 0.9375rem;
+  color: var(--text-on-dark-muted);
+  line-height: 1.5;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.contact-page__steps li::before {
+  content: '';
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--brand-accent);
+  margin-top: 6px;
+}
+.calendly-wrapper {
+  width: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 4px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.03);
+  height: 720px;
+}
+.calendly-wrapper iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+}
+@media (min-width: 768px) {
+  .contact-page__grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+}
+@media (min-width: 640px) {
+  .contact-page__steps {
+    flex-direction: row;
+    justify-content: center;
+    text-align: left;
+  }
+  .contact-page__steps li {
+    flex: 1;
+    max-width: 280px;
+  }
 }

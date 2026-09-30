@@ -66,6 +66,7 @@ export function anchorId(key: string, locale: string | undefined): string {
 // src/pages/en/products.astro.
 export const localizedPages: { es: string; en: string }[] = [
   { es: '/productos', en: '/products' },
+  { es: '/contacto', en: '/contact' },
 ];
 
 // Prefix a root-relative path with the locale segment when not default, and

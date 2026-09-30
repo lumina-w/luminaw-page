@@ -65,6 +65,18 @@ const productsSchema = {
           <article
             class={`prod-card ${c.status === 'soon' ? 'prod-card--soon' : 'prod-card--live'}`}
           >
+            {c.image && (
+              <figure class="prod-card__image">
+                <img
+                  src={c.image}
+                  alt={c.name}
+                  loading="lazy"
+                  decoding="async"
+                  width="1200"
+                  height="630"
+                />
+              </figure>
+            )}
             <span class={`prod-card__status prod-card__status--${c.status}`}>
               {c.statusLabel}
             </span>
