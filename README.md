@@ -5,7 +5,7 @@
 
 ![Banner principal](.github/assets/banner-main.png)
 
-> Marketing site for **Lúmina W S.A.S**, a Colombian software startup that builds custom software (Discovery → Build → Launch) and operates SaaS products like TerraCore. Editorial, sober, square-edged design system on top of Astro 6 + Tailwind v4 + TypeScript. Static build, Vercel-hosted, bilingual (Spanish default + English under `/en`), GA4 with consent gating, a contact form backed by a Vercel Function (Supabase + Resend), full SEO + `llms.txt` for AI crawlers.
+> Marketing site for **Lúmina W S.A.S**, a Colombian software startup that builds custom software (Discovery → Build → Launch) and operates SaaS products like TerraCore. Editorial, sober, square-edged design system on top of Astro 6 + Tailwind v4 + TypeScript. Static build, Vercel-hosted, bilingual (Spanish default + English under `/en`), GA4 with consent gating, a contact form backed by a Vercel Function (Supabase + Brevo), full SEO + `llms.txt` for AI crawlers.
 
 [![Live Site](https://img.shields.io/badge/Live_Site-luminaw.co-407bff?style=for-the-badge&logo=astro&logoColor=white)](https://luminaw.co)
 [![Blog](https://img.shields.io/badge/Blog-blog.luminaw.co-407bff?style=for-the-badge&logo=ghost&logoColor=white)](https://blog.luminaw.co)
@@ -45,7 +45,7 @@ Related docs: [CLAUDE.md](./CLAUDE.md) · [AGENTS.md](./AGENTS.md) · [DESIGN.md
 | i18n      | Astro locales — Spanish default (`/`), English (`/en/*`); dictionaries in `src/i18n/{es,en}.ts`       |
 | Styling   | Tailwind CSS v4 (`@tailwindcss/vite`) + a single `global.css` BEM file                                |
 | Type      | Cabinet Grotesk (display) + Switzer (body), via Fontshare CDN                                         |
-| Form      | Own backend: Vercel Function `/api/contact` → Supabase (shared `public.leads`) + Resend notification  |
+| Form      | Own backend: Vercel Function `/api/contact` → Supabase (shared `public.leads`) + Brevo notification   |
 | Analytics | Google Analytics 4, consent-gated by the cookies banner                                               |
 | SEO       | `@astrojs/sitemap`, JSON-LD `@graph`, `robots.txt`, `llms.txt`                                        |
 | Hosting   | Vercel (`vercel.json` + `api/` functions)                                                             |
@@ -78,15 +78,15 @@ Node `>= 22.12.0` is enforced by `package.json` (`engines`), which Vercel also r
 
 ## Environment variables
 
-The **contact form backend** (`api/contact.ts`) requires server env vars. Copy `.env.example` → `.env` for local `npx vercel dev`, and set the keys in Vercel → Project → Settings → Environment Variables: the Supabase pair for **Production only** (stg and local have no database and answer 503 for a valid lead), the Resend ones for production and previews. `.env` is gitignored — never commit real values.
+The **contact form backend** (`api/contact.ts`) requires server env vars. Copy `.env.example` → `.env` for local `npx vercel dev`, and set the keys in Vercel → Project → Settings → Environment Variables: the Supabase pair for **Production only** (stg and local have no database and answer 503 for a valid lead), the Brevo ones for production and previews. `.env` is gitignored — never commit real values.
 
 | Var                         | Purpose                                                                  |
 | --------------------------- | ------------------------------------------------------------------------ |
 | `SUPABASE_URL`              | Shared production Supabase project URL (holds `public.leads`)            |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase **secret** key (server-only, bypasses RLS; not the publishable) |
-| `RESEND_API_KEY`            | Resend API key for the lead-notification email                           |
+| `BREVO_API_KEY`             | Brevo API key for the lead-notification email                            |
 | `CONTACT_TO`                | Inbox that receives leads (`contact@luminaw.co`)                         |
-| `CONTACT_FROM`              | Sender on the verified Resend subdomain (`…@info.luminaw.co`)            |
+| `CONTACT_FROM`              | Sender on the Brevo-verified domain (`no-reply@luminaw.co`)              |
 
 The static front-end needs **no** env vars (`npm run dev` runs without any). Third-party IDs still hard-coded in the client:
 
@@ -162,7 +162,7 @@ See [DESIGN.md](./DESIGN.md) for the full token + component reference.
 - **`cookies.ts`**, gates GA4. Injects `gtag.js` and configs `G-RBNC0VP6D3` only after `Accept`. `localStorage` key `lw_cookies` = `accepted | rejected`.
 - **`cursor.ts`**, `#cursor-glow` div lerps toward pointer at 0.18; hidden on coarse pointer or `prefers-reduced-motion`.
 - **`scrollAnimations.ts`**, single IntersectionObserver, threshold 0.12, **unobserves after first hit**. `<noscript>` fallback forces `.animate-on-scroll` visible.
-- **`contact.ts`**, POSTs JSON to the own backend `/api/contact` (Vercel Function → shared Supabase table `public.leads` with `product = 'luminaw'` + Resend). Field IDs are `c-name / c-company / c-email / c-phone / c-need / c-stage / c-message / c-consent` (required consent checkbox); `need`/`stage` send stable English codes, not the translated label; sends `locale`/`source` metadata; hidden `website` honeypot. The server normalizes the email, sets `product` and `consent_at`, stores no IP, answers ok with `duplicate: true` for a repeated email and stores only in production.
+- **`contact.ts`**, POSTs JSON to the own backend `/api/contact` (Vercel Function → shared Supabase table `public.leads` with `product = 'luminaw'` + Brevo). Field IDs are `c-name / c-company / c-email / c-phone / c-need / c-stage / c-message / c-consent` (required consent checkbox); `need`/`stage` send stable English codes, not the translated label; sends `locale`/`source` metadata; hidden `website` honeypot. The server normalizes the email, sets `product` and `consent_at`, stores no IP, answers ok with `duplicate: true` for a repeated email and stores only in production.
 - **`faq.ts`**, accordion open/close, single-open behavior.
 - **`loader.ts`**, fills the progress bar on `window.load`, fades the loader and removes it from the DOM.
 
@@ -205,7 +205,7 @@ Production is **Vercel**, deployed from `main`. Changes reach `main` only throug
 
 1. **Import**: Vercel dashboard → _Add New… → Project_ → select this repo. The Astro preset is detected: build `npm run build`, output `dist`.
 2. **Node version**: Vercel reads `engines.node` from `package.json` (`>= 22.12.0`).
-3. **Environment variables**: set the contact-form keys (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` for Production only; `RESEND_API_KEY`, `CONTACT_TO`, `CONTACT_FROM`) in _Project → Settings → Environment Variables_, or `/api/contact` answers `500 server_misconfigured` in production (see [Environment variables](#environment-variables)). Apply `supabase/leads.sql` once in the production Supabase project first.
+3. **Environment variables**: set the contact-form keys (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` for Production only; `BREVO_API_KEY`, `CONTACT_TO`, `CONTACT_FROM`) in _Project → Settings → Environment Variables_, or `/api/contact` answers `500 server_misconfigured` in production (see [Environment variables](#environment-variables)). Apply `supabase/leads.sql` once in the production Supabase project first.
 4. **Custom domain**: _Project → Settings → Domains_ → add `luminaw.co` and follow the DNS instructions. SSL auto-provisions.
 
 ### What's already in the repo
@@ -220,7 +220,7 @@ Production is **Vercel**, deployed from `main`. Changes reach `main` only throug
 
 `vercel.json` sets `Strict-Transport-Security` (HSTS preload), `X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and `Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()`. Static assets (`/_astro/*`, `/brand/*`, `/icons/*`, `/images/*`, `*.webp`, `*.png`, `*.svg`) ship with `Cache-Control: public, max-age=31536000, immutable`; video (`/videos/*`, `*.mp4`) gets 30 days; `robots.txt` / `llms.txt` / `sitemap-index.xml` get 1 hour.
 
-There is **no Content-Security-Policy** set yet, adding one requires whitelisting Fontshare, Google Analytics, the `/api/contact` Function origin (and Supabase/Resend it calls server-side), and the `data:` URIs the inline SVGs use. Open question for production hardening.
+There is **no Content-Security-Policy** set yet, adding one requires whitelisting Fontshare, Google Analytics, the `/api/contact` Function origin (and Supabase/Brevo it calls server-side), and the `data:` URIs the inline SVGs use. Open question for production hardening.
 
 ### Analytics consent
 
