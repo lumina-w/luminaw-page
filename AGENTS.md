@@ -107,8 +107,8 @@ Whenever you **create, edit, or delete** a section, page, or UI component, every
 
 ```
 src/pages/index.astro          ← es landing, nav-anchored section order
-src/pages/{terms,privacy,cookies,productos}.astro ← es standalone pages
-src/pages/en/*.astro           ← en twins (index, terms, privacy, cookies, products)
+src/pages/{terms,privacy,cookies,productos,contacto}.astro ← es standalone pages
+src/pages/en/*.astro           ← en twins (index, terms, privacy, cookies, products, contact)
 src/layouts/Layout.astro       ← <head> SEO + JSON-LD + hreflang + global shell + script imports
 src/i18n/{es,en}.ts            ← copy dictionaries (en typed : Dictionary); utils.ts = locale/anchor helpers
 src/components/sections/*.astro  ← Hero, Fork, Problem, Agitation, Marquee, Solution,
@@ -130,7 +130,7 @@ vercel.json                    ← security headers, cache rules, redirects
 4. **Navbar markup is duplicated** between desktop (`.nav__links`) and mobile (`.nav__mobile`) — update both.
 5. **Legal pages** all share the `<article class="legal"><div class="legal__body"><nav class="legal__toc">…<div class="legal__content">…` shape. TOC is sticky at ≥1024 px. Anchors are zero-padded (`#sec-01` … `#sec-10`).
 6. **GA4 is consent-gated**. ID `G-RBNC0VP6D3` lives in `src/scripts/cookies.ts`. Loads only after `Accept`.
-7. **Contact form posts to the own backend** `/api/contact` (Vercel Function at `api/contact.ts`): validates + normalizes (email trimmed and lowercased) → stores in the shared Supabase table `public.leads` with `product = 'luminaw'` and a server-side `consent_at` (no IP) → notifies via Resend, best-effort. Field `name` attrs are `name/company/email/phone/need/stage/message` plus the required `consent` checkbox (IDs `c-…`), all required (HTML + server). `need`/`stage` values are stable English codes (`NEED_VALUES`/`STAGE_VALUES` in `api/contact.ts`), labels keyed by code in `es.ts`/`en.ts`. A repeated email for this product answers ok with `duplicate: true` and no new row. Hidden `website` honeypot. Only production stores (`VERCEL_ENV=production`); stg and local answer 503 `storage_disabled`. Env: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (Production only), `RESEND_API_KEY`, `CONTACT_TO`, `CONTACT_FROM` (`.env.example`). `astro dev` does not run functions: use `npx vercel dev` (validation only, no storage).
+7. **Contact form posts to the own backend** `/api/contact` (Vercel Function at `api/contact.ts`): validates + normalizes (email trimmed and lowercased) → stores in the shared Supabase table `public.leads` with `product = 'luminaw'` and a server-side `consent_at` (no IP) → notifies via Brevo, best-effort. Field `name` attrs are `name/company/email/phone/need/stage/message` plus the required `consent` checkbox (IDs `c-…`), all required (HTML + server). `need`/`stage` values are stable English codes (`NEED_VALUES`/`STAGE_VALUES` in `api/contact.ts`), labels keyed by code in `es.ts`/`en.ts`. A repeated email for this product answers ok with `duplicate: true` and no new row. Hidden `website` honeypot. Only production stores (`VERCEL_ENV=production`); stg and local answer 503 `storage_disabled`. Env: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (Production only), `BREVO_API_KEY`, `CONTACT_TO`, `CONTACT_FROM` (`.env.example`). `astro dev` does not run functions: use `npx vercel dev` (validation only, no storage).
 8. **`@/` resolves to `/src`** in both `tsconfig` and Vite. Always use it instead of `../../`.
 
 ### Brand voice + identity

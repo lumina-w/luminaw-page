@@ -1,8 +1,8 @@
 // Lúmina W — contact form backend (Vercel Function, served at /api/contact)
 // Flow: validate + normalize -> store in the shared Supabase table public.leads
-// (product 'luminaw') -> notify via Resend.
+// (product 'luminaw') -> notify via Brevo.
 // Zero npm dependencies: everything goes through fetch() against the
-// Supabase REST and Resend HTTP APIs.
+// Supabase REST and Brevo HTTP APIs.
 //
 // Only POST is exported, so Vercel answers 405 to any other method.
 //
@@ -19,11 +19,19 @@
 //   SUPABASE_URL                 https://<project>.supabase.co
 //   SUPABASE_SERVICE_ROLE_KEY    service_role key (server-only, never expose)
 // Optional, for the email notification (a missing one skips the email only):
-//   RESEND_API_KEY               re_...
+//   BREVO_API_KEY                xkeysib-...
 //   CONTACT_TO                   inbox that receives the lead (e.g. contact@luminaw.co)
-//   CONTACT_FROM                 verified Resend sender (e.g. web@luminaw.co)
+//   CONTACT_FROM                 sender on a Brevo-verified domain: no-reply@luminaw.co
+//                                ("Name <addr>" also accepted)
 
 const PRODUCT = 'luminaw';
+
+// CONTACT_FROM is a bare address ("no-reply@luminaw.co") or "Name <addr>".
+function parseSender(from: string): { email: string; name?: string } {
+  const m = from.match(/^\s*(.*?)\s*<([^>]+)>\s*$/);
+  if (m) return m[1] ? { name: m[1], email: m[2] } : { email: m[2] };
+  return { email: from.trim() };
+}
 
 // Stable codes persisted in leads.need / leads.stage. Contact.astro renders
 // the radios from these lists; the visible labels live in src/i18n/es.ts and
@@ -224,10 +232,11 @@ export async function POST(req: Request): Promise<Response> {
 
   // 2) Notify — best-effort. A failed email must not lose a stored lead. A
   // duplicate is notified too, flagged, so its new message is not missed.
-  const RESEND_API_KEY = process.env.RESEND_API_KEY;
+  const BREVO_API_KEY = process.env.BREVO_API_KEY;
   const CONTACT_TO = process.env.CONTACT_TO;
   const CONTACT_FROM = process.env.CONTACT_FROM;
-  if (RESEND_API_KEY && CONTACT_TO && CONTACT_FROM) {
+  if (BREVO_API_KEY && CONTACT_TO && CONTACT_FROM) {
+    const sender = parseSender(CONTACT_FROM);
     const rows = [
       ['Nombre', row.name],
       ['Empresa', row.company],
@@ -248,28 +257,29 @@ export async function POST(req: Request): Promise<Response> {
       ? '<p style="font-family:sans-serif">Este email ya estaba registrado para Lúmina W: se conserva el registro original y este mensaje no se guardó.</p>'
       : '';
     try {
-      const res = await fetch('https://api.resend.com/emails', {
+      const res = await fetch('https://api.brevo.com/v3/smtp/email', {
         method: 'POST',
         headers: {
-          Authorization: `Bearer ${RESEND_API_KEY}`,
+          'api-key': BREVO_API_KEY,
           'Content-Type': 'application/json',
+          Accept: 'application/json',
         },
         body: JSON.stringify({
-          from: CONTACT_FROM,
-          to: [CONTACT_TO],
-          reply_to: row.email,
+          sender,
+          to: [{ email: CONTACT_TO }],
+          replyTo: { email: row.email },
           subject: `${title}: ${row.name} (${row.company})`,
-          html: `<h2 style="font-family:sans-serif">${title} del formulario</h2>${note}<table style="font-family:sans-serif;font-size:14px;border-collapse:collapse">${rows}</table>`,
+          htmlContent: `<h2 style="font-family:sans-serif">${title} del formulario</h2>${note}<table style="font-family:sans-serif;font-size:14px;border-collapse:collapse">${rows}</table>`,
         }),
       });
       if (!res.ok) {
         console.error(
-          'contact: resend notify failed (lead already stored)',
+          'contact: brevo notify failed (lead already stored)',
           res.status
         );
       }
     } catch (err) {
-      console.error('contact: resend notify failed (lead already stored)', err);
+      console.error('contact: brevo notify failed (lead already stored)', err);
     }
   }
 
