@@ -547,21 +547,27 @@ export const es = {
     fieldPhone: 'Teléfono',
     fieldPhonePh: '+57 300 000 0000',
     needLegend: '¿Qué describe mejor lo que buscas?',
-    needOptions: [
-      'Automatizar un proceso manual',
-      'Construir un sistema interno (inventario, CRM, etc.)',
-      'Desarrollar una aplicación web o plataforma',
-      'Presencia digital (landing, sitio web)',
-      'No sé exactamente, necesito orientación',
-    ],
+    // Keyed by the stable codes in api/contact.ts (NEED_VALUES): the code is
+    // what gets stored, the label is only what the visitor reads.
+    needOptions: {
+      automate_process: 'Automatizar un proceso manual',
+      internal_system: 'Construir un sistema interno (inventario, CRM, etc.)',
+      web_platform: 'Desarrollar una aplicación web o plataforma',
+      digital_presence: 'Presencia digital (landing, sitio web)',
+      needs_guidance: 'No sé exactamente, necesito orientación',
+    },
     stageLegend: '¿En qué etapa estás?',
-    stageOptions: [
-      'Explorando opciones, sin urgencia',
-      'Evaluando proveedores activamente',
-      'Listo para empezar pronto',
-    ],
+    // Keyed by the stable codes in api/contact.ts (STAGE_VALUES).
+    stageOptions: {
+      exploring: 'Explorando opciones, sin urgencia',
+      evaluating_vendors: 'Evaluando proveedores activamente',
+      ready_to_start: 'Listo para empezar pronto',
+    },
     fieldMessage: 'Cuéntanos brevemente el problema',
     fieldMessagePh: 'El contexto que quieras compartir.',
+    consentPre: 'Acepto la ',
+    consentLink: 'Política de privacidad',
+    consentPost: ' y el tratamiento de mis datos.',
     submit: 'Enviar mensaje',
     submitSending: 'Enviando...',
     submitError: 'No se pudo enviar el mensaje. Intenta de nuevo.',
