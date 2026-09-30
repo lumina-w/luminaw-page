@@ -67,7 +67,7 @@ Soporte, mejoras y consultoría técnica bajo modelo de horas mensuales fijas.
 
 ## Stack típico
 
-Frontend: React, Astro. Backend: Django, Node. Edge: APIs serverless. DB: Postgres. Cloud: AWS, Railway, Netlify. Repositorio: GitHub.
+Frontend: React, Astro. Backend: Django, Node. Edge: APIs serverless. DB: Postgres. Cloud: AWS, Railway, Vercel. Repositorio: GitHub.
 
 ## Cómo trabajamos
 

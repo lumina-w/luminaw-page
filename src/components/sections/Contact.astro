@@ -1,8 +1,10 @@
 ---
 import Icon from '@/components/ui/Icon.astro';
-import { useTranslations, anchorId } from '@/i18n/utils';
+import { useTranslations, anchorId, localizePath } from '@/i18n/utils';
+import { NEED_VALUES, STAGE_VALUES } from '../../../api/contact';
 const loc = Astro.currentLocale;
 const t = useTranslations(loc).contact;
+const privacyHref = localizePath('/privacy', loc);
 ---
 
 <section class="section surface-dark" id={anchorId('contact', loc)}>
@@ -102,7 +104,8 @@ const t = useTranslations(loc).contact;
                 required
                 aria-describedby="c-name-err"
               />
-              <p class="contact__field-err" id="c-name-err" aria-live="polite" />
+              <p class="contact__field-err" id="c-name-err" aria-live="polite">
+              </p>
             </div>
             <div class="contact__field">
               <label for="c-company"
@@ -121,7 +124,8 @@ const t = useTranslations(loc).contact;
                 class="contact__field-err"
                 id="c-company-err"
                 aria-live="polite"
-              />
+              >
+              </p>
             </div>
           </div>
           <div class="contact__row">
@@ -138,7 +142,8 @@ const t = useTranslations(loc).contact;
                 required
                 aria-describedby="c-email-err"
               />
-              <p class="contact__field-err" id="c-email-err" aria-live="polite" />
+              <p class="contact__field-err" id="c-email-err" aria-live="polite">
+              </p>
             </div>
             <div class="contact__field">
               <label for="c-phone"
@@ -153,7 +158,8 @@ const t = useTranslations(loc).contact;
                 required
                 aria-describedby="c-phone-err"
               />
-              <p class="contact__field-err" id="c-phone-err" aria-live="polite" />
+              <p class="contact__field-err" id="c-phone-err" aria-live="polite">
+              </p>
             </div>
           </div>
           <fieldset class="contact__choices">
@@ -162,16 +168,16 @@ const t = useTranslations(loc).contact;
               ></legend
             >
             {
-              t.needOptions.map((opt, i) => (
+              NEED_VALUES.map((code, i) => (
                 <label class="contact__choice">
                   <input
                     type="radio"
                     name="need"
-                    value={opt}
+                    value={code}
                     required={i === 0 ? true : undefined}
                     aria-describedby={i === 0 ? 'need-err' : undefined}
                   />
-                  <span>{opt}</span>
+                  <span>{t.needOptions[code]}</span>
                 </label>
               ))
             }
@@ -183,16 +189,16 @@ const t = useTranslations(loc).contact;
               ></legend
             >
             {
-              t.stageOptions.map((opt, i) => (
+              STAGE_VALUES.map((code, i) => (
                 <label class="contact__choice">
                   <input
                     type="radio"
                     name="stage"
-                    value={opt}
+                    value={code}
                     required={i === 0 ? true : undefined}
                     aria-describedby={i === 0 ? 'stage-err' : undefined}
                   />
-                  <span>{opt}</span>
+                  <span>{t.stageOptions[code]}</span>
                 </label>
               ))
             }
@@ -210,7 +216,31 @@ const t = useTranslations(loc).contact;
               placeholder={t.fieldMessagePh}
               required
               aria-describedby="c-message-err"></textarea>
-            <p class="contact__field-err" id="c-message-err" aria-live="polite" />
+            <p class="contact__field-err" id="c-message-err" aria-live="polite">
+            </p>
+          </div>
+          <div class="contact__consent">
+            <label for="c-consent">
+              <input
+                id="c-consent"
+                name="consent"
+                type="checkbox"
+                required
+                aria-describedby="c-consent-err"
+              />
+              <span
+                >{t.consentPre}<a
+                  href={privacyHref}
+                  target="_blank"
+                  rel="noopener"
+                  >{t.consentLink}<span class="sr-only">{t.opensNewTab}</span
+                  ></a
+                >{t.consentPost}<span class="req" aria-hidden="true">*</span
+                ></span
+              >
+            </label>
+            <p class="contact__field-err" id="c-consent-err" aria-live="polite">
+            </p>
           </div>
           <button id="submit-btn" type="submit" class="btn-primary">
             {t.submit}

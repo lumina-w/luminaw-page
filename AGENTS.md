@@ -9,7 +9,8 @@ If something is not described here but matters, ask before changing it.
 - **Type**: Static marketing site (Astro 6 → `dist/` static output, no server runtime).
 - **Owner**: Lúmina W S.A.S, Medellín, Colombia.
 - **Public URL**: `https://luminaw.co`.
-- **Hosting**: Netlify (config in `netlify.toml`, `public/_headers`, `public/_redirects`).
+- **Hosting**: Vercel (`vercel.json` for headers and redirects, `api/contact.ts` as a Vercel Function).
+- **Git flow**: `dev -> stg -> main`, PRs into `dev`, auto-merge once the required checks pass. The rules live in `CLAUDE.md` § Git (Shared git flow), identical in the eight Lúmina W repos.
 - **Languages**: Bilingual — Spanish (`es-CO`, default at `/`) and English (`en`, served under `/en/*`). Copy lives in `src/i18n/es.ts` + `src/i18n/en.ts` (every key must exist in both; `en.ts` is typed `: Dictionary` and breaks the build if a key is missing). Any new/changed string, label, alt, or route must land in both dictionaries in the same change.
 
 ## Commands
@@ -60,7 +61,7 @@ Whenever you **create, edit, or delete** a section, page, or UI component, every
 - CSS stays in the single `global.css`; reuse tokens/BEM, no unused bloat, no `box-shadow` (design uses 1px borders).
 - Third-party scripts `async`/`defer` and consent-gated where applicable (GA loads only after `Accept`).
 - Honor `prefers-reduced-motion` for any new motion (mirror the existing cursor/scroll/loader gates).
-- Keep the immutable cache headers in `netlify.toml` / `public/_headers` covering any new asset type.
+- Keep the immutable cache headers in `vercel.json` covering any new asset type.
 
 **Accessibility (WCAG 2.2 AA, every page/section):**
 
@@ -115,10 +116,10 @@ src/components/sections/*.astro  ← Hero, Fork, Problem, Agitation, Marquee, So
 src/components/ui/*.astro      ← NavBar, Footer, Loader, CookiesBanner, Icon
 src/scripts/*.ts               ← vanilla TS, imported via <script>
 src/styles/global.css          ← tokens + @theme + every BEM component (single file)
-netlify/functions/contact.mts  ← contact-form backend (v2 fn → /api/contact)
-supabase/schema.sql            ← contact_submissions table DDL (run once in Supabase)
-public/                        ← brand assets, icons, videos, robots.txt, llms.txt,
-                                 _headers, _redirects
+api/contact.ts                 ← contact-form backend (Vercel Function → /api/contact)
+supabase/leads.sql             ← shared public.leads DDL (identical in the 3 landings; run once in Supabase prod)
+public/                        ← brand assets, icons, videos, robots.txt, llms.txt
+vercel.json                    ← security headers, cache rules, redirects
 ```
 
 ### Conventions that cut across files
@@ -129,7 +130,7 @@ public/                        ← brand assets, icons, videos, robots.txt, llms
 4. **Navbar markup is duplicated** between desktop (`.nav__links`) and mobile (`.nav__mobile`) — update both.
 5. **Legal pages** all share the `<article class="legal"><div class="legal__body"><nav class="legal__toc">…<div class="legal__content">…` shape. TOC is sticky at ≥1024 px. Anchors are zero-padded (`#sec-01` … `#sec-10`).
 6. **GA4 is consent-gated**. ID `G-RBNC0VP6D3` lives in `src/scripts/cookies.ts`. Loads only after `Accept`.
-7. **Contact form posts to the own backend** `/api/contact` (Netlify Function v2 at `netlify/functions/contact.mts`): validates → stores in Supabase (`contact_submissions`) → notifies via Resend. Field `name` attrs are `name/company/email/phone/need/stage/message` (IDs `c-…`), all required (HTML + server). Hidden `website` honeypot. Env: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `CONTACT_TO`, `CONTACT_FROM` (`.env.example`). Local dev needs `npm run dev:netlify` (`astro dev` does not run functions).
+7. **Contact form posts to the own backend** `/api/contact` (Vercel Function at `api/contact.ts`): validates + normalizes (email trimmed and lowercased) → stores in the shared Supabase table `public.leads` with `product = 'luminaw'` and a server-side `consent_at` (no IP) → notifies via Resend, best-effort. Field `name` attrs are `name/company/email/phone/need/stage/message` plus the required `consent` checkbox (IDs `c-…`), all required (HTML + server). `need`/`stage` values are stable English codes (`NEED_VALUES`/`STAGE_VALUES` in `api/contact.ts`), labels keyed by code in `es.ts`/`en.ts`. A repeated email for this product answers ok with `duplicate: true` and no new row. Hidden `website` honeypot. Only production stores (`VERCEL_ENV=production`); stg and local answer 503 `storage_disabled`. Env: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (Production only), `RESEND_API_KEY`, `CONTACT_TO`, `CONTACT_FROM` (`.env.example`). `astro dev` does not run functions: use `npx vercel dev` (validation only, no storage).
 8. **`@/` resolves to `/src`** in both `tsconfig` and Vite. Always use it instead of `../../`.
 
 ### Brand voice + identity
@@ -157,7 +158,7 @@ See [`DESIGN.md`](./DESIGN.md) for the full token + component reference. Quick r
 - `format:check` must be clean.
 - Any new third-party origin needs a matching update to:
   - `<link rel="preconnect" / dns-prefetch>` in `Layout.astro`.
-  - A future Content-Security-Policy if/when one lands in `netlify.toml`.
+  - A future Content-Security-Policy if/when one lands in `vercel.json`.
 - Verification meta tags for Google Search Console, Bing Webmaster, Yandex, Facebook are placeholder comments in `Layout.astro` — replace, don't duplicate.
 
 ## When in doubt

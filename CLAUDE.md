@@ -4,13 +4,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Marketing site for **Lúmina W S.A.S** (`luminaw.co`) — software-agency landing built on **Astro 6 + Tailwind v4 + TypeScript**, with React installed but currently unused in the rendered output. **Bilingual**: Spanish (Colombia, `es-CO`) is the default at `/`; English (`en`) is served under `/en/*`. Copy lives in `src/i18n/es.ts` + `src/i18n/en.ts` (every key must exist in both); locale/anchor helpers in `src/i18n/utils.ts`. Deploys to **Netlify** (`netlify.toml` + `public/_headers` + `public/_redirects`).
+Marketing site for **Lúmina W S.A.S** (`luminaw.co`) — software-agency landing built on **Astro 6 + Tailwind v4 + TypeScript**, with React installed but currently unused in the rendered output. **Bilingual**: Spanish (Colombia, `es-CO`) is the default at `/`; English (`en`) is served under `/en/*`. Copy lives in `src/i18n/es.ts` + `src/i18n/en.ts` (every key must exist in both); locale/anchor helpers in `src/i18n/utils.ts`. Deploys to **Vercel** (`vercel.json` for headers and redirects, `api/contact.ts` for the contact form).
 
 ## Commands
 
 ```bash
-npm run dev          # astro dev — http://localhost:4321 (no Netlify Functions)
-npm run dev:netlify  # netlify dev — runs the contact Function (/api/contact) too
+npm run dev          # astro dev — http://localhost:4321 (does not run api/ functions)
 npm run build        # static build → dist/  (also generates sitemap-index.xml)
 npm run preview      # serve built output locally
 npm run astro -- ... # astro CLI passthrough (e.g. `npm run astro -- add <integration>`)
@@ -18,7 +17,7 @@ npm run format       # prettier --write .
 npm run format:check # prettier --check . (CI gate)
 ```
 
-Node `>= 22.12.0` (enforced by `package.json`, mirrored in `netlify.toml`). No test runner is configured.
+Node `>= 22.12.0` (enforced by `package.json` `engines`, which Vercel reads; `.nvmrc` pins it for CI). No test runner is configured.
 
 ## Architecture
 
@@ -60,7 +59,7 @@ Design rule: every CTA carries **label text only** — both `<button>`/`.btn-*` 
 - **`cookies.ts`** — gates Google Analytics 4 (`G-RBNC0VP6D3`, hardcoded). GA loads only after the user clicks Accept on the banner; `localStorage` key is `lw_cookies` with values `accepted` / `rejected`. The Cookies policy text already documents this flow — update both if you change it.
 - **`cursor.ts`** — radial gradient div `#cursor-glow` lerps toward pointer at 0.18; auto-hidden on `(pointer: coarse)` or `prefers-reduced-motion`.
 - **`scrollAnimations.ts`** — single IntersectionObserver, threshold 0.12, **unobserves after first hit**. The fallback in `<noscript>` (in `Layout.astro`) forces `.animate-on-scroll` visible if JS fails.
-- **`contact.ts`** — POSTs JSON to the own backend `/api/contact` (Netlify Function v2 at `netlify/functions/contact.mts`), which validates, stores the lead in **Supabase** (`contact_submissions`, schema in `supabase/schema.sql`) and notifies via **Resend**. Form field `name` attrs are `name/company/email/phone/need/stage/message` (input IDs prefixed `c-…`); all are required (HTML `required` + server-side). A hidden `website` honeypot field traps bots. The script also sends `locale`/`source` metadata. Env vars: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `CONTACT_TO`, `CONTACT_FROM` (see `.env.example`). Local dev needs `npm run dev:netlify` (`netlify dev`) — functions don't run under `astro dev`.
+- **`contact.ts`** — POSTs JSON to the own backend `/api/contact` (Vercel Function at `api/contact.ts`, exports `POST` only). Form field `name` attrs are `name/company/email/phone/need/stage/message` plus the required `consent` checkbox (links to the localized Privacy page), input IDs prefixed `c-…`; all are required (HTML `required` + server-side). `need`/`stage` radio values are stable English codes (`NEED_VALUES`/`STAGE_VALUES`, exported from `api/contact.ts`); their labels live in `contact.needOptions`/`contact.stageOptions` in `es.ts`/`en.ts`, keyed by code, so a choice is stored the same way in both languages. A hidden `website` honeypot field traps bots. The script also sends `locale` (`html[lang]`: `es-CO` or `en`) and `source` (page path, e.g. `/` or `/en`). The function trims and lowercases `email`, sets `product = 'luminaw'` and `consent_at` (server time) itself, prefers the same-origin `Referer` path for `source`, takes `user_agent` from the request and stores no IP. It inserts into `public.leads`, the table shared with the TerraCore and OKroot landings in the production Supabase project (schema in `supabase/leads.sql`, byte-identical in the three repos), then notifies via **Resend**, best-effort (a failed email never loses a stored lead). `UNIQUE (product, email)`: a repeat of the same email answers `200 { ok: true, duplicate: true }` without a new row and the notification is flagged "Lead repetido"; any other storage error answers 502 and the form shows its error. Storage runs only when `VERCEL_ENV` is `production`: stg (Vercel Preview) and local runs have no database for now and answer 503 `storage_disabled`. Env vars: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (Production only), `RESEND_API_KEY`, `CONTACT_TO`, `CONTACT_FROM` (see `.env.example`). Functions don't run under `astro dev`: `npx vercel dev` (Vercel CLI, not a project dependency) or the stg preview exercise validation only, since they answer 503 for a valid lead.
 - **`loader.ts`** — fills the `#loader` progress bar on `window.load`, fades the loader out and removes it from the DOM. Honors `prefers-reduced-motion`. Imported by `Loader.astro`.
 - **`faq.ts`** — accordion open/close (single-open). Imported by `FAQ.astro`.
 
@@ -89,7 +88,7 @@ The TOC is **sticky on the left at ≥1024px** (`position: sticky; top: 88px`) a
 - **`Layout.astro`** owns canonical/OG/Twitter/JSON-LD (`@graph` with `Organization` + `WebSite` + `WebPage`). Verification meta tags for Google/Bing/Yandex/Facebook are placeholder comments — paste IDs there before deploy.
 - **`public/robots.txt`** explicitly allows ~20 named AI crawlers (GPTBot, ClaudeBot, anthropic-ai, PerplexityBot, etc.). This is intentional: the site is commercial and content is meant to be cited by LLMs.
 - **`public/llms.txt`** follows `llmstxt.org` convention — keep it updated when product pricing, retainer terms, or services change. It mirrors the source-of-truth info from the landing copy and Terms page.
-- **`netlify.toml`** + **`public/_headers`** carry security headers (HSTS preload, X-Frame, X-Content-Type, Referrer-Policy, Permissions-Policy) and immutable cache for `/brand`, `/icons`, `/images`, `/_astro`. Redirects route old `/legal/*` paths to current `/terms`, `/privacy`, `/cookies`.
+- **`vercel.json`** carries security headers (HSTS preload, X-Frame, X-Content-Type, Referrer-Policy, Permissions-Policy) and immutable cache for `/brand`, `/icons`, `/images`, `/_astro` and image extensions. Redirects (301) route old `/legal/*` paths to current `/terms`, `/privacy`, `/cookies`, and `/sitemap.xml` to `/sitemap-index.xml`.
 - **`astro.config.mjs`** configures `@astrojs/sitemap` to filter out `/404`, set `changefreq=monthly`, `priority=0.7`, fresh `lastmod` per build. Output: `dist/sitemap-index.xml` → `dist/sitemap-0.xml`.
 
 ### Path alias
@@ -111,25 +110,80 @@ The TOC is **sticky on the left at ≥1024px** (`position: sticky; top: 88px`) a
 
 The legal entity is **Lúmina W S.A.S**, domiciled in Medellín, Antioquia, Colombia. Public contact is `contact@luminaw.co` and WhatsApp `+57 310 828 3088`. These appear in the Footer brand block, Schema.org `Organization`, `llms.txt`, and the three legal pages — keep them in sync when one changes.
 
+## CI runner: ephemeral `[self-hosted, build, lumina-w]`
+
+CI and automation jobs run on ephemeral JIT runners of the `lumina-w` org on the build VPS
+(VPS A). One listener (`gha-listener-lumina-w.service`, system user `gha-runner`, rootless
+Docker) registers a single-use runner per job inside a `--rm` container with no volumes, no
+host Docker socket, `cap-drop ALL` and `no-new-privileges`. One job at a time: jobs from every
+repo in the org share one queue. The shared workflows in `lumina-w/agents` get the runner
+through their `runner-label: '["self-hosted", "build", "lumina-w"]'` input.
+
+| Moved to `[self-hosted, build, lumina-w]`                                                                                                                                                          | Still on `ubuntu-latest` | Why |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | --- |
+| `ci.yml` → `build`; `pr-title.yml`, `validate-pr-base.yml`; `commit-lint.yml`; `promote-dev-to-stg.yml`; `automerge-dev.yml`, `delete-merged-branches.yml`, `claude.yml`, `claude-code-review.yml` |                          |     |
+
+A job can only move to the ephemeral runner if it needs no Docker daemon (`services:`,
+`container:`, actions that `docker run`, image builds) and no `sudo`/`apt-get`.
+
 ## Git
 
-**Branches**: `<type>/<kebab-description>`. Allowed types: `feature`, `fix`, `chore`, `refactor`, `docs`, `test`, `security`. The history has `feat/i18n-en` (merged PR #1), but `feat/` is not an allowed type: use `feature/`. Feature branches are deleted after merge; only `main` persists on the remote.
+<!-- shared-git-flow:start -->
 
-**Commits**: Conventional Commits in English, `<type>(<scope>): <imperative summary>`, with a mandatory scope, lowercase after the colon, no trailing period, under ~72 characters, no em-dash (U+2014). Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`. Scopes: `api`, `ui`, `db`, `auth`, `ci`, `deploy`, `docs`, `config`, `tests`, `security`, `deps`, `core`. The bare-type prefixes `seo:` and `a11y:` from the history are not used anymore. Older `[ADDING]`/`[UPDATING] --slug` commits come from a prior CMS-style content workflow; not a pattern to imitate by hand.
+### Shared git flow
 
-**Never push or merge directly to `main`.** Netlify builds and deploys `main` straight to production (`netlify.toml` `[build]`). All changes go through a PR.
+This section is identical in the eight Lúmina W repos: `terracore-back`, `terracore-front`, `terracore-page`, `okroot-back`, `okroot-front`, `okroot-page`, `luminaw-page` and `blog-w`. Change it in all eight in the same task, or not at all.
+
+**Branches.** Flow `dev -> stg -> main`. Every task starts from an up-to-date `dev`, never from `stg` or `main`, on a branch named `<type>/<short-kebab-case-description>`. Types: `feature`, `fix`, `chore`, `refactor`, `docs`, `test`, `security`. Dependabot's `dependabot/` branches are exempt. Branch names are a convention: no CI check enforces them.
+
+**Commits and PR titles.** Conventional Commits: `<type>(<scope>): <imperative summary>`, in English, lowercase after the colon, no trailing period, at most 72 characters, no em-dash (U+2014). The scope is mandatory.
+
+- Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
+- Scopes: `api`, `ui`, `db`, `auth`, `ci`, `deploy`, `docs`, `config`, `tests`, `security`, `deps`, `core`, `seo`, `a11y`.
+
+`.commitlintrc.json` enforces both lists, the mandatory scope and the length. `commit-lint.yml` checks every pushed commit and `pr-title.yml` checks the PR title, which is what lands on the base branch after the squash merge. No tool checks the em-dash rule: apply it by hand. Where a repo has a `.github/dependabot.yml`, its commit prefixes are `chore(deps)` for packages and images and `chore(ci)` for GitHub Actions, so its PRs pass the same checks.
+
+**Pull requests.** Base `dev`, not a draft, one branch and one PR per task. The body is in English with `## What`, `## Why`, `## Test plan` and `## Not verified`; only tick a test-plan item that was actually run, naming the command and its result. Promotion is PR-only and one stage at a time, `dev -> stg` then `stg -> main`, and `validate-pr-base.yml` rejects any other base and head pair. The one exception is a head whose tree is identical to `dev` or `stg` (`git diff --quiet`), the only way to resolve a promotion conflict while both branches are protected. That check reads the base from the event payload, so after retargeting a PR, edit its title or body to fire a fresh `edited` event instead of re-running the old job.
+
+**Claude.** Claude may commit, push and open the PR without asking: this flow is the standing authorization, for the autonomous dev agent (`claude.yml`) and interactive runs alike. Four layers apply, each one only narrowing the one above it:
+
+1. `~/.claude/CLAUDE.md` on the user's machine: cross-repo defaults.
+2. Global hooks on the user's machine: what runs or is blocked before a tool call.
+3. This repo's `CLAUDE.md`, which wins over layer 1 where they overlap.
+4. The `claude_args` of `claude.yml` (its `--allowedTools` list, where it has one), the hard ceiling for the autonomous run its label triggers.
+
+Claude never pushes directly to `dev`, `stg` or `main`, never merges a PR into `dev` by hand and never merges into `stg` or `main`.
+
+**Merging into `dev` is automatic.** `automerge-dev.yml` arms squash auto-merge on every non-draft PR into `dev` from a branch of this repo, with no label and no human step. Branch protection holds the merge until the required checks are green and the branch is up to date; a red check leaves the PR open. Two kinds of PR are left out on purpose. Fork PRs, so an outside branch cannot merge itself. Dependabot PRs (author `dependabot[bot]`), which wait for the user to review and merge them. The job reads the PR author, not `github.actor`, which changes when someone reopens the PR, and it does not exclude every bot, since a PR opened by the `claude.yml` agent can have a bot author. Everything else merges with 0 approvals once CI is green, including a PR nobody read: that is the accepted trade-off.
+
+Auto-merge is armed with the `PROMOTE_TOKEN` secret, not with the workflow's `GITHUB_TOKEN`. A merge armed with `GITHUB_TOKEN` is made by `github-actions[bot]`, and GitHub starts no workflow for what that token does: no `push` workflow ran on `dev` and the head branch was not deleted. With `PROMOTE_TOKEN` the merge is made by the token's owner, like a manual merge. If the secret is missing, the job fails with an explicit error and the PR stays open.
+
+**Promotions.** `dev -> stg`: `promote-dev-to-stg.yml` opens the PR daily at 10:00 UTC (05:00 Colombia) and merges it once the required checks pass. It opens and merges with the same `PROMOTE_TOKEN`, but waits on the checks with the workflow's own `GITHUB_TOKEN` (`checks: read`, `statuses: read`, `actions: read`): a fine-grained token cannot be granted read access to checks, so `gh pr checks` fails with it and the PR stays open. GitHub may start the scheduled run hours late. Outside that scheduled job, only the user merges it. `stg -> main`: always merged by the user, by hand, with no exception; green checks are a precondition, never a trigger.
+
+**Branch cleanup.** "Automatically delete head branches" is on. On top of it, `delete-merged-branches.yml` runs every 12 hours (04:30 and 16:30 UTC) and deletes the branches of PRs merged into `dev`, skipping `dev`, `stg`, `main`, the default branch, protected and fork branches, branches with an open PR and any branch whose tip moved past the merged PR's head. Run it by hand from Actions with `dry_run` to list what it would delete.
+
+**Shared files.** `automerge-dev.yml`, `commit-lint.yml`, `pr-title.yml`, `validate-pr-base.yml`, `delete-merged-branches.yml`, `promote-dev-to-stg.yml` and `.commitlintrc.json` are byte-identical in the eight repos. What differs per repo is `ci.yml`, which runs that stack's gates on every PR (see this repo's done criteria), and the list of required checks in branch protection.
+
+<!-- shared-git-flow:end -->
+
+### Notes for this repo
+
+- **`main` is production.** Vercel deploys every push to `main`, so the `stg -> main` PR is the last gate and only the user merges it.
+- **CI on every PR** (`.github/workflows/ci.yml`, job `Format & build`): `npm ci`, `npm run format:check` and `npm run build`, the same pair as the done criteria below.
+- **Vercel config lives in `vercel.json` and `api/`.** Vercel runs any file in `api/` as a Function next to the static Astro build, with no adapter. Env vars for the contact form are set in Vercel (Project → Settings → Environment Variables): the Resend ones for Production and Preview, `SUPABASE_URL`/`SUPABASE_SERVICE_ROLE_KEY` for Production only (stg has no database).
+- History: `feat/i18n-en` (PR #1) predates the branch rule, use `feature/`. The old bare `seo:` and `a11y:` prefixes are now scopes, e.g. `fix(seo): ...`. Older `[ADDING]`/`[UPDATING] --slug` commits come from a prior CMS-style content workflow; not a pattern to imitate.
 
 ## Security
 
-No secrets live in the repo. `.env` holds `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (bypasses RLS, server-only) and `RESEND_API_KEY`; real values are gitignored and set in Netlify's environment variables. `CONTACT_TO`/`CONTACT_FROM` are intentionally public (excluded via `SECRETS_SCAN_OMIT_KEYS` in `netlify.toml`) since they're the public business inbox, not secrets. The contact form has a hidden honeypot field (`website`) plus required-field validation on both client and server.
+No secrets live in the repo. `.env` holds `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (bypasses RLS, server-only, Production only) and `RESEND_API_KEY`; real values are gitignored and set in Vercel's environment variables. The browser never talks to Supabase: `public.leads` has RLS on with no policy and no grants to `anon`/`authenticated`, and only `api/contact.ts` writes it. No IP is stored. `CONTACT_TO`/`CONTACT_FROM` are intentionally public since they're the public business inbox, not secrets. The contact form has a hidden honeypot field (`website`) plus required-field validation on both client and server.
 
 ## Database
 
-The only persistent store is Supabase, used solely by the contact-form Function (`netlify/functions/contact.mts`) to write to the `contact_submissions` table. Schema lives in `supabase/schema.sql` and is applied manually (run once against the Supabase project); there's no migration tool or automated apply step. The function itself only runs under `npm run dev:netlify`, not plain `astro dev`.
+The only persistent store is Supabase, used solely by the contact-form Function (`api/contact.ts`) to write to `public.leads` with `product = 'luminaw'`. That table lives in the production Supabase project and is shared with the TerraCore and OKroot landings. Schema lives in `supabase/leads.sql`, byte-identical in luminaw-page, terracore-page and okroot-page (change the three copies together), and is applied manually (run once in the Supabase SQL editor); there's no migration tool or automated apply step, and no staging database. The function itself only runs on Vercel or under `npx vercel dev`, not plain `astro dev`.
 
 ## Commands allowed without confirmation
 
-`npm run dev`, `npm run dev:netlify`, `npm run build`, `npm run preview`, `npm run format` / `format:check`, and read-only git (`status`, `log`, `diff`, `branch -a`).
+`npm run dev`, `npm run build`, `npm run preview`, `npm run format` / `format:check`, and read-only git (`status`, `log`, `diff`, `branch -a`).
 
 ## Done criteria
 

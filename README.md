@@ -5,7 +5,7 @@
 
 ![Banner principal](.github/assets/banner-main.png)
 
-> Marketing site for **Lúmina W S.A.S**, a Colombian software startup that builds custom software (Discovery → Build → Launch) and operates SaaS products like TerraCore. Editorial, sober, square-edged design system on top of Astro 6 + Tailwind v4 + TypeScript. Static build, Netlify-hosted, bilingual (Spanish default + English under `/en`), GA4 with consent gating, a contact form backed by a Netlify Function (Supabase + Resend), full SEO + `llms.txt` for AI crawlers.
+> Marketing site for **Lúmina W S.A.S**, a Colombian software startup that builds custom software (Discovery → Build → Launch) and operates SaaS products like TerraCore. Editorial, sober, square-edged design system on top of Astro 6 + Tailwind v4 + TypeScript. Static build, Vercel-hosted, bilingual (Spanish default + English under `/en`), GA4 with consent gating, a contact form backed by a Vercel Function (Supabase + Resend), full SEO + `llms.txt` for AI crawlers.
 
 [![Live Site](https://img.shields.io/badge/Live_Site-luminaw.co-407bff?style=for-the-badge&logo=astro&logoColor=white)](https://luminaw.co)
 [![Blog](https://img.shields.io/badge/Blog-blog.luminaw.co-407bff?style=for-the-badge&logo=ghost&logoColor=white)](https://blog.luminaw.co)
@@ -23,7 +23,7 @@
   - [Browser scripts](#browser-scripts)
   - [Legal pages](#legal-pages)
 - [Testing](#testing)
-- [Deploying to Netlify](#deploying-to-netlify)
+- [Deploying to Vercel](#deploying-to-vercel)
   - [One-time setup](#one-time-setup)
   - [What's already in the repo](#whats-already-in-the-repo)
   - [Headers + cache](#headers--cache)
@@ -42,13 +42,13 @@ Related docs: [CLAUDE.md](./CLAUDE.md) · [AGENTS.md](./AGENTS.md) · [DESIGN.md
 | --------- | ----------------------------------------------------------------------------------------------------- |
 | Framework | Astro 6 (static output), TypeScript 5 (strict via `astro/tsconfigs`)                                  |
 | UI        | Astro components + minimal islands. React 19 integration installed.                                   |
-| i18n      | Astro locales — Spanish default (`/`), English (`/en/*`); dictionaries in `src/i18n/{es,en}.ts`        |
+| i18n      | Astro locales — Spanish default (`/`), English (`/en/*`); dictionaries in `src/i18n/{es,en}.ts`       |
 | Styling   | Tailwind CSS v4 (`@tailwindcss/vite`) + a single `global.css` BEM file                                |
 | Type      | Cabinet Grotesk (display) + Switzer (body), via Fontshare CDN                                         |
-| Form      | Own backend: Netlify Function `/api/contact` → Supabase (`contact_submissions`) + Resend notification |
+| Form      | Own backend: Vercel Function `/api/contact` → Supabase (shared `public.leads`) + Resend notification  |
 | Analytics | Google Analytics 4, consent-gated by the cookies banner                                               |
 | SEO       | `@astrojs/sitemap`, JSON-LD `@graph`, `robots.txt`, `llms.txt`                                        |
-| Hosting   | Netlify (`netlify.toml` + `public/_headers` + `public/_redirects`)                                    |
+| Hosting   | Vercel (`vercel.json` + `api/` functions)                                                             |
 | Tooling   | Prettier (+ prettier-plugin-astro, prettier-plugin-tailwindcss), ESLint 10 with `eslint-plugin-astro` |
 
 ## Local setup
@@ -57,11 +57,11 @@ Related docs: [CLAUDE.md](./CLAUDE.md) · [AGENTS.md](./AGENTS.md) · [DESIGN.md
 git clone git@github.com:wavival/LP-Lumina-W.git
 cd LP-Lumina-W
 npm install
-npm run dev                      # http://localhost:4321 (no Netlify Functions)
-npm run dev:netlify              # netlify dev — runs the /api/contact Function too
+npm run dev                      # http://localhost:4321 (no /api functions)
+npx vercel dev                   # site + the /api/contact Vercel Function
 ```
 
-`npm run dev` serves the static site with HMR but does **not** run Netlify Functions, so the contact form's `/api/contact` endpoint 404s. To exercise the form locally, run `npm run dev:netlify` with the backend env vars set (see [Environment variables](#environment-variables)). GA4 only loads after user consent.
+`npm run dev` serves the static site with HMR but does **not** run the Vercel Function in `api/`, so the contact form's `/api/contact` endpoint 404s. To exercise the form locally, run `npx vercel dev` (Vercel CLI, needs `vercel login` and `vercel link` once) with the backend env vars set (see [Environment variables](#environment-variables)), or test it on the PR's Vercel preview. GA4 only loads after user consent.
 
 ### npm scripts
 
@@ -74,17 +74,17 @@ npm run dev:netlify              # netlify dev — runs the /api/contact Functio
 | `npm run format`       | `prettier --write .`                                              |
 | `npm run format:check` | `prettier --check .` (CI gate)                                    |
 
-Node `>= 22.12.0` is enforced by `package.json` and pinned in `netlify.toml`.
+Node `>= 22.12.0` is enforced by `package.json` (`engines`), which Vercel also reads, and pinned in `.nvmrc` for CI.
 
 ## Environment variables
 
-The **contact form backend** (`netlify/functions/contact.mts`) requires server env vars. Copy `.env.example` → `.env` for local `netlify dev`, and set the same keys in Netlify → Site config → Environment variables for production. `.env` is gitignored — never commit real values.
+The **contact form backend** (`api/contact.ts`) requires server env vars. Copy `.env.example` → `.env` for local `npx vercel dev`, and set the keys in Vercel → Project → Settings → Environment Variables: the Supabase pair for **Production only** (stg and local have no database and answer 503 for a valid lead), the Resend ones for production and previews. `.env` is gitignored — never commit real values.
 
 | Var                         | Purpose                                                                  |
 | --------------------------- | ------------------------------------------------------------------------ |
-| `SUPABASE_URL`              | Supabase project URL                                                     |
+| `SUPABASE_URL`              | Shared production Supabase project URL (holds `public.leads`)            |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase **secret** key (server-only, bypasses RLS; not the publishable) |
-| `RESEND_API_KEY`            | Resend API key for the lead-notification email                          |
+| `RESEND_API_KEY`            | Resend API key for the lead-notification email                           |
 | `CONTACT_TO`                | Inbox that receives leads (`contact@luminaw.co`)                         |
 | `CONTACT_FROM`              | Sender on the verified Resend subdomain (`…@info.luminaw.co`)            |
 
@@ -130,10 +130,10 @@ src/
     └── global.css           single source of truth: tokens, @theme,
                              element resets, every component's BEM CSS
 
-netlify/functions/contact.mts   contact-form backend (v2 fn → /api/contact)
-supabase/schema.sql             contact_submissions table DDL
+api/contact.ts                  contact-form backend (Vercel Function → /api/contact)
+supabase/leads.sql              shared public.leads table DDL (identical in the 3 landings)
 public/                         brand/, icons/, images/, videos/,
-                                robots.txt, llms.txt, _headers, _redirects
+                                robots.txt, llms.txt
 ```
 
 ### Page composition
@@ -162,7 +162,7 @@ See [DESIGN.md](./DESIGN.md) for the full token + component reference.
 - **`cookies.ts`**, gates GA4. Injects `gtag.js` and configs `G-RBNC0VP6D3` only after `Accept`. `localStorage` key `lw_cookies` = `accepted | rejected`.
 - **`cursor.ts`**, `#cursor-glow` div lerps toward pointer at 0.18; hidden on coarse pointer or `prefers-reduced-motion`.
 - **`scrollAnimations.ts`**, single IntersectionObserver, threshold 0.12, **unobserves after first hit**. `<noscript>` fallback forces `.animate-on-scroll` visible.
-- **`contact.ts`**, POSTs JSON to the own backend `/api/contact` (Netlify Function → Supabase + Resend). Field IDs are `c-name / c-company / c-email / c-phone / c-need / c-stage / c-message`; sends `locale`/`source` metadata; hidden `website` honeypot.
+- **`contact.ts`**, POSTs JSON to the own backend `/api/contact` (Vercel Function → shared Supabase table `public.leads` with `product = 'luminaw'` + Resend). Field IDs are `c-name / c-company / c-email / c-phone / c-need / c-stage / c-message / c-consent` (required consent checkbox); `need`/`stage` send stable English codes, not the translated label; sends `locale`/`source` metadata; hidden `website` honeypot. The server normalizes the email, sets `product` and `consent_at`, stores no IP, answers ok with `duplicate: true` for a repeated email and stores only in production.
 - **`faq.ts`**, accordion open/close, single-open behavior.
 - **`loader.ts`**, fills the progress bar on `window.load`, fades the loader and removes it from the DOM.
 
@@ -191,37 +191,34 @@ The TOC is `position: sticky; top: 88px` on desktop and inline above content on 
 
 No test runner is configured. The current production bar is:
 
-- Manual smoke: nav anchors land on the right section, the `Producto▾` dropdown works on hover + click, mobile burger opens, accordion expands, the language switcher swaps es ⇄ en, and the contact form submits to `/api/contact` (run `npm run dev:netlify`).
+- Manual smoke: nav anchors land on the right section, the `Producto▾` dropdown works on hover + click, mobile burger opens, accordion expands, the language switcher swaps es ⇄ en, and the contact form submits to `/api/contact` (run `npx vercel dev`, or use the PR's Vercel preview).
 - Build gate: `npm run build` must succeed (es + en pages + sitemap generated).
 - Format gate: `npm run format:check` must pass.
 
 When adding tests, Vitest + Astro's container API is the natural fit.
 
-## Deploying to Netlify
+## Deploying to Vercel
+
+Production is **Vercel**, deployed from `main`. Changes reach `main` only through PRs `dev -> stg -> main` (see `CLAUDE.md` § Git); every PR also gets a Vercel preview.
 
 ### One-time setup
 
-1. **Create site**: Netlify dashboard → _Add new site_ → _Import from Git_ → select repo.
-2. **Build settings** (auto-detected from `netlify.toml`):
-   - Build command: `npm run build`
-   - Publish directory: `dist`
-   - Node version: `22.12.0`
-3. **Environment variables**: set the contact-form backend keys (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `CONTACT_TO`, `CONTACT_FROM`) in Netlify → Site config → Environment variables, or the `/api/contact` Function fails (see [Environment variables](#environment-variables)).
-4. **Custom domain**: _Domain settings_ → add `luminaw.co` → follow CNAME / Netlify DNS instructions. SSL auto-provisions.
-5. **Deploy**: push to `main`. Netlify auto-builds and publishes.
+1. **Import**: Vercel dashboard → _Add New… → Project_ → select this repo. The Astro preset is detected: build `npm run build`, output `dist`.
+2. **Node version**: Vercel reads `engines.node` from `package.json` (`>= 22.12.0`).
+3. **Environment variables**: set the contact-form keys (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` for Production only; `RESEND_API_KEY`, `CONTACT_TO`, `CONTACT_FROM`) in _Project → Settings → Environment Variables_, or `/api/contact` answers `500 server_misconfigured` in production (see [Environment variables](#environment-variables)). Apply `supabase/leads.sql` once in the production Supabase project first.
+4. **Custom domain**: _Project → Settings → Domains_ → add `luminaw.co` and follow the DNS instructions. SSL auto-provisions.
 
 ### What's already in the repo
 
-- `netlify.toml`, build config, `/legal/* → /<page>` redirects, security headers, cache rules.
-- `public/_headers`, security + immutable-cache mirror for `/brand`, `/icons`, `/images`, `/_astro`.
-- `public/_redirects`, belt-and-suspenders for the same redirects.
+- `vercel.json`, `/legal/* → /<page>` and `/sitemap.xml` redirects (301), security headers, cache rules.
+- `api/contact.ts`, the contact-form backend, a Vercel Function served at `/api/contact` (see [Browser scripts](#browser-scripts)).
 - `public/robots.txt`, `*` allowed + explicit allow for ~20 named AI crawlers (GPTBot, ClaudeBot, anthropic-ai, PerplexityBot, Google-Extended, etc.).
 - `public/llms.txt`, `llmstxt.org`-style summary of brand, services, TerraCore, retainer pricing, contact, and a policy clause for LLM citation.
 - `astro.config.mjs`, sitemap filter (excludes `/404`), `changefreq=monthly`, `priority=0.7`, fresh `lastmod` per build.
 
 ### Headers + cache
 
-`netlify.toml` sets `Strict-Transport-Security` (HSTS preload), `X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and `Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()`. Static assets (`*.webp`, `*.png`, `*.svg`, `/_astro/*`) ship with `Cache-Control: public, max-age=31536000, immutable`; video gets 30 days; `robots.txt` / `llms.txt` / `sitemap-index.xml` get 1 hour.
+`vercel.json` sets `Strict-Transport-Security` (HSTS preload), `X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and `Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()`. Static assets (`/_astro/*`, `/brand/*`, `/icons/*`, `/images/*`, `*.webp`, `*.png`, `*.svg`) ship with `Cache-Control: public, max-age=31536000, immutable`; video (`/videos/*`, `*.mp4`) gets 30 days; `robots.txt` / `llms.txt` / `sitemap-index.xml` get 1 hour.
 
 There is **no Content-Security-Policy** set yet, adding one requires whitelisting Fontshare, Google Analytics, the `/api/contact` Function origin (and Supabase/Resend it calls server-side), and the `data:` URIs the inline SVGs use. Open question for production hardening.
 
@@ -250,13 +247,13 @@ The Cookies policy at `/cookies` documents this exact behavior, update both if y
 | Ghost-num shows the wrong number             | They follow **navbar order**, not section order. Renumber across all numbered sections after reordering.                                                       |
 | New CTA gets a double underline              | Add the anchor class to the `a.btn-…, a.<class>` reset block near the top of `global.css` (~lines 130–161).                                                    |
 | `.animate-on-scroll` content stays invisible | The IntersectionObserver in `scrollAnimations.ts` only triggers for elements present at script time. Re-running it for newly mounted elements isn't supported. |
-| Contact form returns 4xx / 404               | `/api/contact` only runs under `npm run dev:netlify` (not `astro dev`). Check the backend env vars are set and the `c-*` field IDs match `contact.ts`.        |
+| Contact form returns 4xx / 404               | `/api/contact` only runs under `npx vercel dev` or on Vercel (not `astro dev`). Check the backend env vars are set and the `c-*` field IDs match `contact.ts`. |
 | GA never fires                               | The user has to click **Accept** first. Inspect `localStorage['lw_cookies']`.                                                                                  |
 | Sticky legal TOC overlaps the nav            | TOC uses `top: 88px` to clear the 64 px nav + breathing room. If the nav grows, bump that value.                                                               |
 
 ## Roadmap / known gaps
 
-- **No Content-Security-Policy**. Add to `netlify.toml` once allowlists for Fontshare / GA / the `/api/contact` Function are settled.
+- **No Content-Security-Policy**. Add to `vercel.json` once allowlists for Fontshare / GA / the `/api/contact` Function are settled.
 - **No automated tests**. Vitest + Astro's container API is the natural fit when the surface grows.
 - **TerraCore video** (`/videos/terracore.mp4`) is `preload="metadata"` but not lazy-loaded; consider an `IntersectionObserver` swap if Core Web Vitals regress.
 - **React integration** is installed (`@astrojs/react`) but unused, drop it if no islands appear in the next iteration.
@@ -294,3 +291,5 @@ Copyright © 2026 Lúmina W S.A.S · Valentina Ramírez.
 [![WhatsApp](https://img.shields.io/badge/WhatsApp-+57_310_828_3088-407bff?style=for-the-badge&logo=whatsapp&logoColor=white)](https://wa.me/573108283088)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-lumina--w-407bff?style=for-the-badge&logo=linkedin&logoColor=white)](https://linkedin.com/company/lumina-w)
 [![Instagram](https://img.shields.io/badge/Instagram-@luminaw.co-407bff?style=for-the-badge&logo=instagram&logoColor=white)](https://instagram.com/luminaw.co)
+
+Última revisión: 2026-09-23

@@ -126,16 +126,16 @@ The `.s-head` block holds the eyebrow + h2 + lead + ghost word. The `.ghost-num`
 
 **`.ghost-num` renders a faded context word, not a numeral** — the section's navbar label, so the reader knows where they are. (The class name `.ghost-num` is retained for CSS continuity from the old numbered design.) The word comes from each locale's dictionary (`t.ghost`), so it's translated automatically. Current mapping (es anchors shown; en anchors differ via `anchorSlugs` in `i18n/utils.ts`):
 
-| Section   | es anchor     | Ghost word   |
-| --------- | ------------- | ------------ |
-| Fork      | `#empieza`    | `Empieza`    |
-| Problem   | `#problema`   | `Problema`   |
-| Solution  | `#servicios`  | `Servicios`  |
-| Process   | `#proceso`    | `Proceso`    |
-| WhyUs     | `#nosotros`   | `Nosotros`   |
-| TerraCore | `#terracore`  | `Producto`   |
-| FAQ       | `#faq`        | `FAQ`        |
-| Contact   | `#contacto`   | `Contacto`   |
+| Section   | es anchor    | Ghost word  |
+| --------- | ------------ | ----------- |
+| Fork      | `#empieza`   | `Empieza`   |
+| Problem   | `#problema`  | `Problema`  |
+| Solution  | `#servicios` | `Servicios` |
+| Process   | `#proceso`   | `Proceso`   |
+| WhyUs     | `#nosotros`  | `Nosotros`  |
+| TerraCore | `#terracore` | `Producto`  |
+| FAQ       | `#faq`       | `FAQ`       |
+| Contact   | `#contacto`  | `Contacto`  |
 
 Hero carries no ghost word. Marquee, Manifesto, and Stakes/Agitation have none (decorative interleave). Note the rendered order places WhyUs before TerraCore.
 
@@ -202,11 +202,11 @@ Four-column grid at ≥780 px: brand block (logo + legal name + dev attribution 
 
 ## Files of interest
 
-| File                                       | Why it matters                                         |
-| ------------------------------------------ | ------------------------------------------------------ |
-| `src/styles/global.css`                    | Every token + every BEM block. Single source of truth. |
-| `src/layouts/Layout.astro`                 | SEO/OG/Schema + global shell + script imports.         |
-| `tailwind.config.mjs`                      | Tailwind v4 theme extension (mirrors `@theme` block).  |
-| `astro.config.mjs`                         | Sitemap config, prefetch policy, Vite tweaks.          |
-| `src/components/sections/*.astro`          | Section markup that uses the BEM blocks.               |
-| `src/i18n/{es,en}.ts`                      | Bilingual copy dictionaries (every key in both).       |
+| File                              | Why it matters                                         |
+| --------------------------------- | ------------------------------------------------------ |
+| `src/styles/global.css`           | Every token + every BEM block. Single source of truth. |
+| `src/layouts/Layout.astro`        | SEO/OG/Schema + global shell + script imports.         |
+| `tailwind.config.mjs`             | Tailwind v4 theme extension (mirrors `@theme` block).  |
+| `astro.config.mjs`                | Sitemap config, prefetch policy, Vite tweaks.          |
+| `src/components/sections/*.astro` | Section markup that uses the BEM blocks.               |
+| `src/i18n/{es,en}.ts`             | Bilingual copy dictionaries (every key in both).       |
