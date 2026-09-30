@@ -206,13 +206,19 @@ const BASE = import.meta.env.BASE_URL;
             inLanguage: schemaLang,
           },
           {
-            '@type': 'WebPage',
+            '@type':
+              path === '/contacto' || path === '/contact'
+                ? ['WebPage', 'ContactPage']
+                : 'WebPage',
             '@id': `${canonicalURL.toString()}#webpage`,
             url: canonicalURL.toString(),
             name: title,
             description: description,
             isPartOf: { '@id': 'https://luminaw.co/#website' },
             inLanguage: schemaLang,
+            ...(path === '/contacto' || path === '/contact'
+              ? { mainEntity: { '@id': 'https://luminaw.co/#organization' } }
+              : {}),
           },
         ],
       })}

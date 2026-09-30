@@ -79,7 +79,7 @@ form?.addEventListener('submit', async (e) => {
   // consent_at por su cuenta. need/stage viajan como códigos estables en
   // inglés (el value de cada radio), no como la etiqueta traducida.
   data.consent = form.querySelector<HTMLInputElement>('#c-consent')?.checked;
-  // Metadatos para triage en el backend propio (Supabase + Resend)
+  // Metadatos para triage en el backend propio (Supabase + Brevo)
   data.locale = document.documentElement.lang || null;
   data.source = window.location.pathname;
 
