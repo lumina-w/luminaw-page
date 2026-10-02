@@ -9,7 +9,7 @@ export default {
         'brand-light': '#dee9ff',
         dark: '#1b1f28',
         light: '#dee9ff',
-        page: '#fafafa',
+        page: '#faf9f6',
         card: '#ffffff',
         'text-primary': '#0f0f12',
         'text-muted': '#5b5f66',
