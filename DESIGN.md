@@ -23,7 +23,7 @@ Blue is the **principal** color (links + product + accents). Amber is the **stra
 
 | Token       | Value                   | Notes                                                                      |
 | ----------- | ----------------------- | -------------------------------------------------------------------------- |
-| `--bg-page` | `#fafafa`               | Neutral, almost white. Replaces a blue-tinted page from the legacy design. |
+| `--bg-page` | `#faf9f6`               | Neutral, almost white. Replaces a blue-tinted page from the legacy design. |
 | `--bg-card` | `#ffffff`               | Inside dark surfaces, redefined to `#1b1f28`.                              |
 | `--bg-soft` | `#f4f4f5`               | Subtle hover/inset fill. On dark: `#14171e`.                               |
 | `--bg-blur` | `rgba(64,123,255,0.04)` | Almost imperceptible blue overlay.                                         |
@@ -173,7 +173,7 @@ Always-dark (`var(--brand-dark)`), 64 px high. Desktop ≥1024 px shows a trimme
 
 ### Footer
 
-Four-column grid at ≥780 px: brand block (logo + legal name + dev attribution + social icons) + three link columns (Empresa, Servicios, Legal). Same animated-underline pattern as the navbar.
+Four-column grid at ≥780 px: brand block (logo + legal name + social icons) + three link columns (Navegación, Producto, Legal). Same animated-underline pattern as the navbar.
 
 ### Loader
 
@@ -198,7 +198,7 @@ Four-column grid at ≥780 px: brand block (logo + legal name + dev attribution 
 - Ghost-nums and the floating WhatsApp FAB are `aria-hidden`.
 - Mobile menu toggles `aria-expanded` on the burger and `aria-hidden` on the panel.
 - `focus-visible` outlines are blue (`--accent-link`) with `outline-offset: 3px`.
-- Color contrast: brand-blue on white passes WCAG AA for normal text; `--text-muted #5b5f66` on `--bg-page #fafafa` is ~6:1. Amber `#f5a623` is a **fill-only** color (passes as a shape/border, fails as small text on light) — use `--brand-accent-ink #8a5a06` whenever amber must be text or a small icon; primary-button text is dark `--brand-dark`, never white.
+- Color contrast: brand-blue on white passes WCAG AA for normal text; `--text-muted #5b5f66` on `--bg-page #faf9f6` is ~6:1. Amber `#f5a623` is a **fill-only** color (passes as a shape/border, fails as small text on light) — use `--brand-accent-ink #8a5a06` whenever amber must be text or a small icon; primary-button text is dark `--brand-dark`, never white.
 
 ## Files of interest
 
