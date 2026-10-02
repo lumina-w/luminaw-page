@@ -34,7 +34,7 @@
 - [License](#license)
 - [Contact](#contact)
 
-Related docs: [CLAUDE.md](./CLAUDE.md) · [AGENTS.md](./AGENTS.md) · [DESIGN.md](./DESIGN.md)
+Related docs: [CLAUDE.md](./CLAUDE.md) · [AGENTS.md](./AGENTS.md) · [DESIGN.md](./DESIGN.md) · [docs/ROADMAP.md](./docs/ROADMAP.md)
 
 ## Stack
 
@@ -254,11 +254,7 @@ The Cookies policy at `/cookies` documents this exact behavior, update both if y
 
 ## Roadmap / known gaps
 
-- **No Content-Security-Policy**. Add to `vercel.json` once allowlists for Fontshare / GA / the `/api/contact` Function are settled.
-- **No automated tests**. Vitest + Astro's container API is the natural fit when the surface grows.
-- **React** is a dependency (`@astrojs/react`, `react`, `react-dom`) but `react()` is not registered in `astro.config.mjs` and nothing renders React; drop the packages or register the integration when the first island appears.
-- **Verification IDs** for Google Search Console / Bing Webmaster are placeholders.
-- **Hreflang** is bilingual (`es-CO` + `en` + `x-default`); add more `alternate` pairs if we open other markets.
+Pending work, decisions and known gaps live in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## License
 
