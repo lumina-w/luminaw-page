@@ -46,7 +46,7 @@ Whenever you **create, edit, or delete** a section, page, or UI component, every
 - Unique, descriptive `<title>` (≤ 60 chars) and meta `description` (≤ 160 chars) per page, set via `Layout.astro` props — never duplicated across pages.
 - Canonical URL present and correct (`trailingSlash: 'never'`); no accidental duplicate-content URLs.
 - Semantic landmarks: `<header> <nav> <main> <section> <footer>`. Each `<section>` keeps its anchor `id` and a label (heading or `aria-label`).
-- JSON-LD `@graph` in `Layout.astro` stays valid; update the relevant node (`WebPage`, `Organization`, `FAQPage`, `ProfessionalService`, `BreadcrumbList`) when the matching content changes. Validate against schema.org.
+- JSON-LD `@graph` in `Layout.astro` stays valid; update the relevant node (`WebPage`, `FAQPage`, `ProfessionalService`, `BreadcrumbList`) when the matching content changes. Validate against schema.org.
 - OG + Twitter tags resolve (title, description, image, `og:image:alt`).
 - Every `<img>` has descriptive `alt` (empty `alt=""` only for purely decorative); real `<a href>` for internal links (no JS-only navigation).
 - `hreflang` alternates for `es` ⇄ `en` stay in sync when a route is added/removed.
@@ -147,7 +147,7 @@ vercel.json                    ← security headers, cache rules, redirects
 See [`DESIGN.md`](./DESIGN.md) for the full token + component reference. Quick rules:
 
 - Typography pair: **Cabinet Grotesk** (display) + **Switzer** (body), loaded via Fontshare CDN preconnected from `Layout.astro`.
-- Brand colors: `#407bff` (blue, principal), `#f5a623` (amber, strategic accent — fill-only; use `#8a5a06` `--brand-accent-ink` for amber text/small icons), `#1b1f28` (dark), `#dee9ff` (light), `#fafafa` (page bg). No greens.
+- Brand colors: `#407bff` (blue, principal), `#f5a623` (amber, strategic accent — fill-only; use `#8a5a06` `--brand-accent-ink` for amber text/small icons), `#1b1f28` (dark), `#dee9ff` (light), `#faf9f6` (page bg). No greens.
 - Radii are near-square: `0 / 2 / 4 px`. No box-shadow — elevation is expressed with 1 px borders.
 - Spacing: section padding via `--space-section` (96 px default).
 - Reduced motion is honored across cursor glow, scroll fade-up, loader, and the floating hero animation.

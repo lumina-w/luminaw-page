@@ -34,7 +34,7 @@
 - [License](#license)
 - [Contact](#contact)
 
-Related docs: [CLAUDE.md](./CLAUDE.md) · [AGENTS.md](./AGENTS.md) · [DESIGN.md](./DESIGN.md)
+Related docs: [CLAUDE.md](./CLAUDE.md) · [AGENTS.md](./AGENTS.md) · [DESIGN.md](./DESIGN.md) · [docs/ROADMAP.md](./docs/ROADMAP.md)
 
 ## Stack
 
@@ -227,7 +227,7 @@ There is **no Content-Security-Policy** set yet, adding one requires whitelistin
 
 `src/components/ui/CookiesBanner.astro` + `src/scripts/cookies.ts` implement an opt-in flow:
 
-1. First visit → banner shows after 1.5 s.
+1. First visit → banner shows after scrolling past 80 px, or after 8 s.
 2. **Accept** → `localStorage['lw_cookies'] = 'accepted'`, GA4 (`G-RBNC0VP6D3`) script is injected and `gtag('config', …)` fires.
 3. **Reject** → `localStorage['lw_cookies'] = 'rejected'`, no GA script is loaded.
 
@@ -235,7 +235,7 @@ The Cookies policy at `/cookies` documents this exact behavior, update both if y
 
 ## SEO surface
 
-- **`Layout.astro`** owns canonical / OG / Twitter meta, bilingual `hreflang` alternates (`es-CO` + `en` + `x-default`) plus `og:locale:alternate`, and a JSON-LD `@graph` with `Organization` (legal name _Lúmina W S.A.S_, address in Medellín, `sameAs` to Instagram + LinkedIn + blog), `WebSite`, and `WebPage` nodes.
+- **`Layout.astro`** owns canonical / OG / Twitter meta, bilingual `hreflang` alternates (`es-CO` + `en` + `x-default`) plus `og:locale:alternate`, and a JSON-LD `@graph` with `ProfessionalService` (legal name _Lúmina W S.A.S_, address in Medellín, `sameAs` to Instagram + LinkedIn + blog), `WebSite`, and `WebPage` nodes.
 - Verification meta tags for Google / Bing / Yandex / Facebook are placeholder comments inside `<head>`, paste IDs before deploy.
 - `dist/sitemap-index.xml` → `dist/sitemap-0.xml` is regenerated each build.
 - `<link rel="sitemap">` and `<link rel="alternate" type="text/plain" href="/llms.txt">` are advertised from the document head.
@@ -254,12 +254,7 @@ The Cookies policy at `/cookies` documents this exact behavior, update both if y
 
 ## Roadmap / known gaps
 
-- **No Content-Security-Policy**. Add to `vercel.json` once allowlists for Fontshare / GA / the `/api/contact` Function are settled.
-- **No automated tests**. Vitest + Astro's container API is the natural fit when the surface grows.
-- **TerraCore video** (`/videos/terracore.mp4`) is `preload="metadata"` but not lazy-loaded; consider an `IntersectionObserver` swap if Core Web Vitals regress.
-- **React integration** is installed (`@astrojs/react`) but unused, drop it if no islands appear in the next iteration.
-- **Verification IDs** for Google Search Console / Bing Webmaster are placeholders.
-- **Hreflang** is bilingual (`es-CO` + `en` + `x-default`); add more `alternate` pairs if we open other markets.
+Pending work, decisions and known gaps live in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## License
 
