@@ -9,7 +9,7 @@ export const en: Dictionary = {
     title: 'Custom software development in Colombia | Lúmina W',
     description:
       'Custom software, automation and digital systems for companies that need to operate without manual processes. From Medellín for all of Colombia.',
-    ogImageAlt: 'Lúmina W — Custom software development in Colombia',
+    ogImageAlt: 'Lúmina W: Custom software development in Colombia',
     notFoundTitle: '404 | Page not found',
   },
 

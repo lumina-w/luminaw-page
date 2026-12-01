@@ -7,7 +7,7 @@ export const es = {
     title: 'Desarrollo de software a medida en Colombia | Lúmina W',
     description:
       'Software a medida, automatizaciones y sistemas digitales para empresas que necesitan operar sin procesos manuales. Desde Medellín para toda Colombia.',
-    ogImageAlt: 'Lúmina W — Desarrollo de software a medida en Colombia',
+    ogImageAlt: 'Lúmina W: Desarrollo de software a medida en Colombia',
     notFoundTitle: '404 | Página no encontrada',
   },
 
