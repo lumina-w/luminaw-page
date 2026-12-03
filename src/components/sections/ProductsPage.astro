@@ -1,7 +1,10 @@
 ---
+import { resolveProductCards } from '@/lib/osCatalog';
 import { useTranslations, localizePath, getLang } from '@/i18n/utils';
 const loc = Astro.currentLocale;
+const lang = loc === 'en' ? 'en' : 'es';
 const t = useTranslations(loc).productsPage;
+const cards = await resolveProductCards(lang, t.cards, t.featsHeadDefault);
 const lp = (p: string) => localizePath(p, loc);
 
 // Page-specific structured data (Layout only emits Organization/WebSite/WebPage).
@@ -26,7 +29,7 @@ const productsSchema = {
     {
       '@type': 'ItemList',
       '@id': `${pageURL}#products`,
-      itemListElement: t.cards.map((c, i) => ({
+      itemListElement: cards.map((c, i) => ({
         '@type': 'ListItem',
         position: i + 1,
         item: {
@@ -61,7 +64,7 @@ const productsSchema = {
 
     <div class="products-grid">
       {
-        t.cards.map((c) => (
+        cards.map((c) => (
           <article
             class={`prod-card ${c.status === 'soon' ? 'prod-card--soon' : 'prod-card--live'}`}
           >

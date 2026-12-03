@@ -1,5 +1,6 @@
 ---
 import Icon from '@/components/ui/Icon.astro';
+import { resolveNavProductItems } from '@/lib/osCatalog';
 import {
   useTranslations,
   localizePath,
@@ -14,7 +15,10 @@ const toLang = curLang === 'en' ? 'es' : 'en';
 const dict = useTranslations(loc);
 const t = dict.nav;
 const L = dict.layout;
-const pm = t.productMenu;
+const pm = {
+  ...t.productMenu,
+  items: await resolveNavProductItems(curLang, t.productMenu.items),
+};
 const lp = (p: string) => localizePath(p, loc);
 const altURL = alternatePath(Astro.url.pathname, loc);
 ---
