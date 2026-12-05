@@ -2,9 +2,17 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Lúmina W agent standard
+
+@.agents/agent-standard.md
+
+Byte-for-byte copy of `docs/agent-standard.md` in
+`lumina-w/engineering-standards` (`v0.12.0`). Not edited here. The rest of
+this file is specific to this repo and wins where they overlap.
+
 ## Project
 
-Marketing site for **Lúmina W S.A.S** (`luminaw.co`) — software-agency landing built on **Astro 6 + Tailwind v4 + TypeScript**, with React installed as a dependency but not registered or used. **Bilingual**: Spanish (Colombia, `es-CO`) is the default at `/`; English (`en`) is served under `/en/*`. Copy lives in `src/i18n/es.ts` + `src/i18n/en.ts` (every key must exist in both); locale/anchor helpers in `src/i18n/utils.ts`. Deploys to **Vercel** (`vercel.json` for headers and redirects, `api/contact.ts` for the contact form).
+Marketing site for **Lúmina W S.A.S** (`luminaw.co`) — software-agency landing built on **Astro 7 + Tailwind v4 + TypeScript**, with React installed as a dependency but not registered or used. **Bilingual**: Spanish (Colombia, `es-CO`) is the default at `/`; English (`en`) is served under `/en/*`. Copy lives in `src/i18n/es.ts` + `src/i18n/en.ts` (every key must exist in both); locale/anchor helpers in `src/i18n/utils.ts`. Deploys to **Vercel** (`vercel.json` for headers and redirects, `api/contact.ts` for the contact form).
 
 ## Commands
 
@@ -95,6 +103,14 @@ The TOC is **sticky on the left at ≥1024px** (`position: sticky; top: 88px`) a
 
 `@/` resolves to `/src` (configured in both `tsconfig.json` paths and `astro.config.mjs` Vite resolver). Always import via `@/components/...`, `@/scripts/...`, `@/layouts/...`, `@/styles/...` rather than relative paths.
 
+## Lúmina W agent standard
+
+@.agents/agent-standard.md
+
+Byte-for-byte copy of `docs/agent-standard.md` in
+`lumina-w/engineering-standards` (`v0.12.0`). Not edited here. The rest of
+this file is specific to this repo and wins where they overlap.
+
 ## Editing conventions
 
 - **ALWAYS keep docs in sync with the repo.** After any change, before finishing, check whether it affects documentation: dependencies (added/removed), folder structure, architecture, scripts, env vars, endpoints, backend/services, conventions, routes, or brand/legal data. If it does, update **every** affected Markdown file in the same change (`AGENTS.md`, `CLAUDE.md`, `DESIGN.md`, and any other `.md`). You decide what is important enough to document; when unsure, document it. The invariant: docs always describe the repo exactly as it is now. A change is not done until its docs match. (`AGENTS.md` is the canonical agent contract; this file defers to it.)
@@ -116,7 +132,7 @@ CI and automation jobs run on ephemeral JIT runners of the `lumina-w` org on the
 (VPS A). One listener (`gha-listener-lumina-w.service`, system user `gha-runner`, rootless
 Docker) registers a single-use runner per job inside a `--rm` container with no volumes, no
 host Docker socket, `cap-drop ALL` and `no-new-privileges`. One job at a time: jobs from every
-repo in the org share one queue. The shared workflows in `lumina-w/agents` get the runner
+repo in the org share one queue. The shared workflows (`lumina-w/engineering-standards`, pinned to a release tag, and the agents in `lumina-w/agents@v4`) get the runner
 through their `runner-label: '["self-hosted", "build", "lumina-w"]'` input.
 
 | Moved to `[self-hosted, build, lumina-w]`                                                                                                                                                          | Still on `ubuntu-latest` | Why |

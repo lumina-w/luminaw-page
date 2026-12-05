@@ -12,6 +12,8 @@ permissions: {}
 jobs:
   gate:
     name: gate
+    # Self-hosted like the rest of this private repo's CI: GitHub-hosted jobs
+    # do not start while the organization's Actions billing is blocked.
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

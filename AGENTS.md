@@ -6,7 +6,7 @@ If something is not described here but matters, ask before changing it.
 
 ## Project shape
 
-- **Type**: Static marketing site (Astro 6 → `dist/` static output, no server runtime).
+- **Type**: Static marketing site (Astro 7 → `dist/` static output, no server runtime).
 - **Owner**: Lúmina W S.A.S, Medellín, Colombia.
 - **Public URL**: `https://luminaw.co`.
 - **Hosting**: Vercel (`vercel.json` for headers and redirects, `api/contact.ts` as a Vercel Function).
@@ -25,6 +25,16 @@ npm run astro -- ...   # passthrough to the Astro CLI
 ```
 
 Node `>= 22.12.0`. No test runner is configured — adding one is an explicit decision, not a side-effect.
+
+## Lúmina W agent standard (mandatory)
+
+Every agent, on anyone's machine or in CI, follows
+[`.agents/agent-standard.md`](.agents/agent-standard.md): the Lúmina W agent
+standard (branches, commits, verification, collision checks, PRs, merge
+limits, docs, developing inside the container). It is a byte-for-byte copy of
+`docs/agent-standard.md` in `lumina-w/engineering-standards` (`v0.12.0`):
+never edit it here; change it there and recopy it. This file and `CLAUDE.md`
+add only what is specific to this repo and win where they overlap.
 
 ## Doing work in this repo
 
