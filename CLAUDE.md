@@ -110,21 +110,14 @@ The TOC is **sticky on the left at ≥1024px** (`position: sticky; top: 88px`) a
 
 The legal entity is **Lúmina W S.A.S**, domiciled in Medellín, Antioquia, Colombia. Public contact is `contact@luminaw.co` and WhatsApp `+57 310 828 3088`. These appear in the Footer brand block, Schema.org `ProfessionalService`, `llms.txt`, and the three legal pages — keep them in sync when one changes.
 
-## CI runner: ephemeral `[self-hosted, build, lumina-w]`
+## CI runner: GitHub-hosted `ubuntu-latest`
 
-CI and automation jobs run on ephemeral JIT runners of the `lumina-w` org on the build VPS
-(VPS A). One listener (`gha-listener-lumina-w.service`, system user `gha-runner`, rootless
-Docker) registers a single-use runner per job inside a `--rm` container with no volumes, no
-host Docker socket, `cap-drop ALL` and `no-new-privileges`. One job at a time: jobs from every
-repo in the org share one queue. The shared workflows in `lumina-w/agents` get the runner
-through their `runner-label: '["self-hosted", "build", "lumina-w"]'` input.
-
-| Moved to `[self-hosted, build, lumina-w]`                                                                                                                                                          | Still on `ubuntu-latest` | Why |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | --- |
-| `ci.yml` → `build`; `pr-title.yml`, `validate-pr-base.yml`; `commit-lint.yml`; `promote-dev-to-stg.yml`; `automerge-dev.yml`, `delete-merged-branches.yml`, `claude.yml`, `claude-code-review.yml` |                          |     |
-
-A job can only move to the ephemeral runner if it needs no Docker daemon (`services:`,
-`container:`, actions that `docker run`, image builds) and no `sudo`/`apt-get`.
+Every job runs on `ubuntu-latest`, passed to the shared workflows of `lumina-w/agents` as
+`runner-label: ubuntu-latest`. While this repo is public it must not use a self-hosted
+runner: the organization's build runners do not accept public repositories, so such a job
+queues forever, and a fork pull request could run code on the VPS. When the repo becomes
+private its CI moves to the product's build runner. Rules: `docs/runner-standard.md` in
+`lumina-w/engineering-standards`.
 
 ## Git
 
