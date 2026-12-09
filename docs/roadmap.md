@@ -12,6 +12,7 @@ Pending work on this repository. Each item says what is missing and who it depen
 - [Tooling](#tooling)
 - [Security and SEO](#security-and-seo)
 - [Code](#code)
+- [Brand icons](#brand-icons)
 - [Engineering standards adoption (audit 2026-12-07)](#engineering-standards-adoption-audit-2026-12-07)
   - [2. Enforcement layers](#2-enforcement-layers)
   - [3. Path standard](#3-path-standard)
@@ -77,6 +78,10 @@ Items marked "decision" need the owner (product or legal) before any code change
 
 - [ ] React is a dependency (`@astrojs/react`, `react`, `react-dom`) but `react()` is not registered and nothing renders React. Drop the packages or register the integration when the first island appears.
 - [ ] `global.css` still has `box-shadow` on a few focus rings and states (the rule says no shadows). Decide whether the rule or the code changes.
+
+## Brand icons
+
+- [ ] **Favicon and apple-touch icon**: `<link rel="apple-touch-icon">` in `src/layouts/Layout.astro` points to `brand/logo.webp` (88x56 WEBP, which iOS ignores) and a `<link rel="icon">` points to that same rectangular WEBP. Point them to a new `brand/apple-touch-icon.png` (180) and `brand/favicon-32.png`, replace `brand/logo.ico` (rectangular, 256x162) with a square `.ico` (16, 32, 48 px), and add the square brand logo (`brand/lumina-w-logo.png` and `.webp`). The change is on the branch `chore/refresh-brand-icons` (pushed, no pull request yet). Depends on: the owner.
 
 ## Engineering standards adoption (audit 2026-12-07)
 
